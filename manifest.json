@@ -1,0 +1,38 @@
+{
+    "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+    "manifestVersion": "1.19",
+    "version": "1.0.0",
+    "id": "votre-id-unique",
+    "developer": {
+        "name": "Votre Direction",
+        "websiteUrl": "https://votre-site.com",
+        "privacyUrl": "https://votre-site.com/privacy",
+        "termsOfUseUrl": "https://votre-site.com/terms"
+    },
+    "icons": {
+        "color": "color.png",
+        "outline": "outline.png"
+    },
+    "name": {
+        "short": "Tableau de Bord",
+        "full": "Tableau de Bord Stratégique"
+    },
+    "description": {
+        "short": "Suivi des indicateurs clés",
+        "full": "Tableau de bord pour le suivi des indicateurs stratégiques"
+    },
+    "accentColor": "#6264A7",
+    "staticTabs": [
+        {
+            "entityId": "strategicDashboard",
+            "name": "Tableau de bord",
+            "contentUrl": "https://votre-url-ngrok.io/index.html",
+            "websiteUrl": "https://votre-url-ngrok.io",
+            "scopes": ["personal"]
+        }
+    ],
+    "permissions": ["identity", "messageTeamMembers"],
+    "validDomains": [
+        "votre-url-ngrok.io"
+    ]
+}

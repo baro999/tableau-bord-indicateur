@@ -1,0 +1,47 @@
+{
+    "manifestVersion": "1.24",
+    "version": "1.0.0",
+    "id": "strategicDashboard",
+    "developer": {
+    "name": "Tableau de bord",
+    "contentUrl": "https://{{PUBLIC_HOSTNAME}}/index.html",
+    "websiteUrl": "https://{{PUBLIC_HOSTNAME}}",
+            "scopes": ["personal"]
+    },
+    
+    "icons": {
+        "color": "color.png",
+        "outline": "outline.png"
+    },
+    "name": {
+        "short": "tableau_bord${{APP_NAME_SUFFIX}}",
+        "full": "Full name for tableau_bord"
+    },
+    "description": {
+        "short": "Short description of tableau_bord",
+        "full": "Full description of tableau_bord"
+    },
+    "accentColor": "#FFFFFF",
+    "bots": [],
+    "composeExtensions": [],
+    "staticTabs": [
+        {
+            "entityId": "index0",
+            "name": "Home",
+            "contentUrl": "${{TAB_ENDPOINT}}/tabs/home",
+            "websiteUrl": "${{TAB_ENDPOINT}}/tabs/home",
+            "scopes": [
+                "personal",
+                "groupChat",
+                "team"
+            ]
+        }
+    ],
+    "permissions": [
+        "identity",
+        "messageTeamMembers"
+    ],
+    "validDomains": [
+        "${{TAB_DOMAIN}}"
+    ]
+}

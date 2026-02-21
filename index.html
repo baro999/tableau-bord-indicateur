@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Stratégique - Microsoft Teams</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Fluent UI (Microsoft Design) -->
+    <link rel="stylesheet" href="https://static2.sharepointonline.com/files/fabric/office-ui-fabric-core/11.0.0/css/fabric.min.css">
+    <!-- Teams Custom CSS -->
+    <style>
+        :root {
+            --teams-purple: #6264A7;
+            --teams-purple-light: #8B8CC7;
+            --teams-purple-dark: #494B83;
+            --teams-gray: #F0F2F4;
+            --teams-gray-dark: #E1DFDD;
+            --teams-black: #252423;
+            --teams-white: #FFFFFF;
+            --teams-green: #13A10E;
+            --teams-orange: #F7630C;
+            --teams-red: #D13438;
+            --teams-blue: #0078D4;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+            background-color: #F5F5F5;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Teams Header */
+        .teams-header {
+            background: linear-gradient(135deg, var(--teams-purple) 0%, var(--teams-purple-light) 100%);
+            color: white;
+            padding: 12px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .teams-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .teams-header .badge-teams {
+            background-color: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+
+        /* Navigation Teams-like */
+        .teams-nav {
+            background-color: var(--teams-gray);
+            border-bottom: 1px solid var(--teams-gray-dark);
+            padding: 8px 20px;
+        }
+
+        .teams-nav .nav-link {
+            color: var(--teams-black);
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 4px;
+            margin-right: 8px;
+        }
+
+        .teams-nav .nav-link:hover {
+            background-color: rgba(98, 100, 167, 0.1);
+        }
+
+        .teams-nav .nav-link.active {
+            background-color: var(--teams-purple);
+            color: white;
+        }
+
+        /* Cards style Teams */
+        .teams-card {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid var(--teams-gray-dark);
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+
+        .teams-card:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .teams-card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--teams-gray-dark);
+            background-color: #FAF9F8;
+            font-weight: 600;
+            color: var(--teams-black);
+        }
+
+        .teams-card-body {
+            padding: 20px;
+        }
+
+        /* KPI Cards */
+        .kpi-teams {
+            background-color: #F8F8F8;
+            border-radius: 4px;
+            padding: 16px;
+            text-align: center;
+            border-left: 4px solid var(--teams-purple);
+        }
+
+        .kpi-teams .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--teams-black);
+            line-height: 1.2;
+        }
+
+        .kpi-teams .label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-teams.vert { border-left-color: var(--teams-green); }
+        .kpi-teams.orange { border-left-color: var(--teams-orange); }
+        .kpi-teams.rouge { border-left-color: var(--teams-red); }
+
+        /* Status indicators */
+        .status-vert {
+            background-color: #E6F2E6;
+            color: #107C10;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .status-orange {
+            background-color: #FFF4E5;
+            color: #D83B01;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .status-rouge {
+            background-color: #FDE7E9;
+            color: #A4262C;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        /* Table style Teams */
+        .table-teams {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-teams th {
+            background-color: #FAF9F8;
+            color: var(--teams-black);
+            font-weight: 600;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--teams-gray-dark);
+        }
+
+        .table-teams td {
+            padding: 12px;
+            border-bottom: 1px solid var(--teams-gray-dark);
+            vertical-align: middle;
+        }
+
+        .table-teams tr:hover {
+            background-color: #F3F2F1;
+        }
+
+        /* Buttons Teams style */
+        .btn-teams {
+            background-color: var(--teams-purple);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-teams:hover {
+            background-color: var(--teams-purple-dark);
+            color: white;
+        }
+
+        .btn-teams-outline {
+            background-color: transparent;
+            color: var(--teams-purple);
+            border: 1px solid var(--teams-purple);
+            padding: 8px 16px;
+            border-radius: 2px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-teams-outline:hover {
+            background-color: rgba(98, 100, 167, 0.1);
+        }
+
+        /* Progress bar */
+        .progress-teams {
+            height: 8px;
+            background-color: #EDEBE9;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-teams {
+            height: 100%;
+            background-color: var(--teams-purple);
+        }
+
+        .progress-bar-teams.vert { background-color: var(--teams-green); }
+        .progress-bar-teams.orange { background-color: var(--teams-orange); }
+        .progress-bar-teams.rouge { background-color: var(--teams-red); }
+
+        /* Badges */
+        .badge-axe-teams {
+            background-color: #F3F2F1;
+            color: var(--teams-black);
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Filter pills */
+        .filter-pill {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            background-color: #F3F2F1;
+            color: var(--teams-black);
+            font-weight: 500;
+            cursor: pointer;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .filter-pill:hover {
+            background-color: #E1DFDD;
+        }
+
+        .filter-pill.active {
+            background-color: var(--teams-purple);
+            color: white;
+        }
+
+        /* Modal Teams style */
+        .modal-teams .modal-content {
+            border-radius: 4px;
+            border: none;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .modal-teams .modal-header {
+            background-color: #FAF9F8;
+            border-bottom: 1px solid var(--teams-gray-dark);
+        }
+
+        .modal-teams .modal-footer {
+            border-top: 1px solid var(--teams-gray-dark);
+        }
+
+        /* Teams app iframe simulation */
+        .teams-frame {
+            background-color: white;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        /* Utilities */
+        .bg-teams-light { background-color: #F8F8F8; }
+        .text-teams-purple { color: var(--teams-purple); }
+        .border-teams { border: 1px solid var(--teams-gray-dark); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .teams-header h2 { font-size: 1.2rem; }
+            .teams-nav .nav-link { padding: 6px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Microsoft Teams Header -->
+    <div class="teams-header d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-chart-line me-3" style="font-size: 1.5rem;"></i>
+            <h2>Tableau de Bord Stratégique <span class="badge-teams">Microsoft Teams</span></h2>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="dropdown me-3">
+                <button class="btn btn-teams-outline dropdown-toggle text-white border-white" type="button" id="teamsDirectionDropdown" data-bs-toggle="dropdown">
+                    <i class="fas fa-building me-2"></i>
+                    <span id="teams-current-direction">Direction Générale</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Générale', 'M. Jean Dupont')">Direction Générale</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Financière', 'Mme Sophie Martin')">Direction Financière</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction RH', 'M. Pierre Dubois')">Direction RH</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Commerciale', 'Mme Julie Leroy')">Direction Commerciale</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Technique', 'M. Thomas Moreau')">Direction Technique</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Opérations', 'M. Laurent Petit')">Direction Opérations</a></li>
+                </ul>
+            </div>
+            <span class="me-3"><i class="far fa-calendar-alt me-1"></i><strong id="teams-current-year"></strong></span>
+            <button class="btn btn-teams me-2" onclick="teamsExporterPDF()">
+                <i class="fas fa-file-pdf me-2"></i>Exporter
+            </button>
+            <div class="dropdown">
+                <button class="btn btn-teams-outline text-white border-white" data-bs-toggle="dropdown">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#" onclick="teamsExporterExcel()"><i class="fas fa-file-excel me-2"></i>Export Excel</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="teamsPartagerLien()"><i class="fas fa-share-alt me-2"></i>Partager</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Paramètres</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation secondaire (type Teams) -->
+    <div class="teams-nav">
+        <ul class="nav">
+            <li class="nav-item">
+                <a class="nav-link active" href="#" data-tab="indicators" onclick="teamsChangerOnglet('indicators', this)">
+                    <i class="fas fa-table me-2"></i>Indicateurs
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="historique" onclick="teamsChangerOnglet('historique', this)">
+                    <i class="fas fa-history me-2"></i>Historique
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="analyse" onclick="teamsChangerOnglet('analyse', this)">
+                    <i class="fas fa-chart-bar me-2"></i>Analyse
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" data-tab="guide" onclick="teamsChangerOnglet('guide', this)">
+                    <i class="fas fa-book me-2"></i>Guide
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="container-fluid py-4">
+        <div class="row">
+            <!-- Colonne de gauche - KPI et résumé -->
+            <div class="col-lg-3">
+                <!-- Direction card -->
+                <div class="teams-card">
+                    <div class="teams-card-header">
+                        <i class="fas fa-building me-2"></i>Présentation Direction
+                    </div>
+                    <div class="teams-card-body">
+                        <h5 id="teams-direction-title">Direction Générale</h5>
+                        <p class="mb-1"><small class="text-muted">Directeur:</small> <strong id="teams-directeur-nom">M. Jean Dupont</strong></p>
+                        <p class="mb-1"><small class="text-muted">Période:</small> <strong id="teams-periode-courante">2024</strong></p>
+                        <p class="mb-3"><small class="text-muted">Mise à jour:</small> <strong id="teams-update-date"></strong></p>
+                        <hr>
+                        <h6>Missions clés:</h6>
+                        <ul class="small ps-3" id="teams-missions-list">
+                            <li>Développement stratégique</li>
+                            <li>Performance opérationnelle</li>
+                            <li>Gestion des risques</li>
+                            <li>Développement des compétences</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- KPI résumé -->
+                <div class="teams-card">
+                    <div class="teams-card-header">
+                        <i class="fas fa-tachometer-alt me-2"></i>Synthèse Performance
+                    </div>
+                    <div class="teams-card-body">
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="kpi-teams">
+                                    <div class="value" id="teams-kpi-total">8</div>
+                                    <div class="label">Indicateurs</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="kpi-teams vert">
+                                    <div class="value" id="teams-kpi-verts">5</div>
+                                    <div class="label">Atteints</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="kpi-teams orange">
+                                    <div class="value" id="teams-kpi-oranges">2</div>
+                                    <div class="label">En alerte</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="kpi-teams rouge">
+                                    <div class="value" id="teams-kpi-rouges">1</div>
+                                    <div class="label">Critiques</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <small>Taux d'atteinte global</small>
+                                <small id="teams-taux-global">85%</small>
+                            </div>
+                            <div class="progress-teams">
+                                <div class="progress-bar-teams" id="teams-progress-bar" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Légende -->
+                <div class="teams-card">
+                    <div class="teams-card-header">
+                        <i class="fas fa-info-circle me-2"></i>Légende
+                    </div>
+                    <div class="teams-card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="status-vert me-2">Vert</span>
+                            <small>Cible atteinte (≥100%)</small>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="status-orange me-2">Orange</span>
+                            <small>Alerte (≥80%)</small>
+                        </div>
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="status-rouge me-2">Rouge</span>
+                            <small>Critique (&lt;80%)</small>
+                        </div>
+                        <hr>
+                        <div class="small">
+                            <strong>Périodicités:</strong><br>
+                            <span class="badge bg-secondary me-1">M</span> Mensuelle
+                            <span class="badge bg-secondary ms-1 me-1">T</span> Trimestrielle
+                            <span class="badge bg-secondary ms-1 me-1">S</span> Semestrielle
+                            <span class="badge bg-secondary ms-1">A</span> Annuelle
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions urgentes -->
+                <div class="teams-card border-danger">
+                    <div class="teams-card-header bg-danger text-white">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Actions Requises
+                    </div>
+                    <div class="teams-card-body" id="teams-actions-requises">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Colonne de droite - Contenu principal avec onglets -->
+            <div class="col-lg-9">
+                <!-- Tab: Indicateurs -->
+                <div id="teams-tab-indicators" class="teams-tab-content">
+                    <div class="teams-card">
+                        <div class="teams-card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-table me-2"></i>Fiches Indicateurs</span>
+                            <div>
+                                <div class="input-group input-group-sm me-2 d-inline-flex w-auto">
+                                    <input type="text" class="form-control" placeholder="Rechercher..." id="teams-search-input">
+                                    <button class="btn btn-outline-secondary" type="button" onclick="teamsRechercher()">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                                <button class="btn btn-teams btn-sm ms-2" onclick="teamsAjouterIndicateur()">
+                                    <i class="fas fa-plus me-1"></i>Ajouter
+                                </button>
+                            </div>
+                        </div>
+                        <div class="teams-card-body">
+                            <div class="mb-3">
+                                <span class="filter-pill active" onclick="teamsFiltrerStatut('all', this)">Tous</span>
+                                <span class="filter-pill" onclick="teamsFiltrerStatut('Vert', this)">Verts</span>
+                                <span class="filter-pill" onclick="teamsFiltrerStatut('Orange', this)">Oranges</span>
+                                <span class="filter-pill" onclick="teamsFiltrerStatut('Rouge', this)">Rouges</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table-teams">
+                                    <thead>
+                                        <tr>
+                                            <th>Indicateur</th>
+                                            <th>Axe</th>
+                                            <th>Valeur</th>
+                                            <th>Cible</th>
+                                            <th>%</th>
+                                            <th>Statut</th>
+                                            <th>Période</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="teams-indicators-body">
+                                        <!-- Rempli par JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <span id="teams-filter-info">Affichage de <strong>8</strong> indicateurs</span>
+                                <div>
+                                    <button class="btn btn-sm btn-teams-outline me-2" onclick="teamsExporterExcel()">
+                                        <i class="fas fa-file-excel me-1"></i>Excel
+                                    </button>
+                                    <button class="btn btn-sm btn-teams-outline" onclick="teamsExporterPDF()">
+                                        <i class="fas fa-file-pdf me-1"></i>PDF
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Historique -->
+                <div id="teams-tab-historique" class="teams-tab-content" style="display: none;">
+                    <div class="teams-card">
+                        <div class="teams-card-header">
+                            <i class="fas fa-history me-2"></i>Historique et Commentaires
+                        </div>
+                        <div class="teams-card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Évolution temporelle</h6>
+                                    <canvas id="teams-evolutionChart" height="200"></canvas>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Derniers commentaires</h6>
+                                    <div id="teams-comments-container" style="max-height: 250px; overflow-y: auto;">
+                                        <!-- Dynamic -->
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <h6 class="mt-4">Historique détaillé</h6>
+                            <div id="teams-historique-container">
+                                <!-- Dynamic -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Analyse -->
+                <div id="teams-tab-analyse" class="teams-tab-content" style="display: none;">
+                    <div class="teams-card">
+                        <div class="teams-card-header">
+                            <i class="fas fa-chart-bar me-2"></i>Analyse des indicateurs
+                        </div>
+                        <div class="teams-card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Répartition par statut</h6>
+                                    <canvas id="teams-statutChart" height="200"></canvas>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="mb-3">Performance par axe</h6>
+                                    <canvas id="teams-axeChart" height="200"></canvas>
+                                </div>
+                            </div>
+                            <hr>
+                            <h6 class="mt-4">Synthèse par axe stratégique</h6>
+                            <div class="row" id="teams-axe-summary">
+                                <!-- Dynamic -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Guide -->
+                <div id="teams-tab-guide" class="teams-tab-content" style="display: none;">
+                    <div class="teams-card">
+                        <div class="teams-card-header">
+                            <i class="fas fa-book me-2"></i>Guide d'utilisation
+                        </div>
+                        <div class="teams-card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Comment utiliser ce tableau de bord</h6>
+                                    <ol class="mb-4">
+                                        <li class="mb-2"><strong>Ajouter un indicateur</strong> : Cliquez sur "Ajouter" dans l'onglet Indicateurs</li>
+                                        <li class="mb-2"><strong>Mettre à jour</strong> : Cliquez sur l'icône d'édition</li>
+                                        <li class="mb-2"><strong>Consulter l'historique</strong> : Onglet "Historique"</li>
+                                        <li class="mb-2"><strong>Filtrer</strong> : Utilisez les filtres de statut</li>
+                                    </ol>
+                                    <h6>Méthode de calcul des statuts</h6>
+                                    <table class="table table-sm">
+                                        <tr><th>% Atteinte</th><th>Statut</th></tr>
+                                        <tr><td>≥ 100%</td><td><span class="status-vert">Vert</span></td></tr>
+                                        <tr><td>≥ 80% et &lt; 100%</td><td><span class="status-orange">Orange</span></td></tr>
+                                        <tr><td>&lt; 80%</td><td><span class="status-rouge">Rouge</span></td></tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Glossaire</h6>
+                                    <ul>
+                                        <li><strong>Axe stratégique</strong> : Domaine du plan stratégique</li>
+                                        <li><strong>Objectif</strong> : Résultat attendu</li>
+                                        <li><strong>Cible</strong> : Valeur à atteindre</li>
+                                        <li><strong>Seuil</strong> : Valeur d'alerte</li>
+                                    </ul>
+                                    <div class="mt-4 p-3 bg-teams-light border-teams">
+                                        <i class="fas fa-microsoft me-2 text-teams-purple"></i>
+                                        <strong>Intégration Microsoft Teams</strong>
+                                        <p class="small mt-2">Cette application est optimisée pour Teams et utilise Fluent UI.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour ajouter/modifier un indicateur (style Teams) -->
+    <div class="modal fade modal-teams" id="teams-addIndicatorModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="teams-modalTitle">Ajouter un indicateur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="teams-indicatorForm">
+                        <input type="hidden" id="teams-indicatorId">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Axe stratégique *</label>
+                                <select class="form-select" id="teams-axe" required>
+                                    <option value="">Choisir...</option>
+                                    <option value="Performance opérationnelle">Performance opérationnelle</option>
+                                    <option value="Satisfaction client">Satisfaction client</option>
+                                    <option value="Maîtrise des coûts">Maîtrise des coûts</option>
+                                    <option value="Développement des compétences">Développement des compétences</option>
+                                    <option value="Innovation">Innovation</option>
+                                    <option value="Gestion des risques">Gestion des risques</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Type *</label>
+                                <select class="form-select" id="teams-type" required>
+                                    <option value="">Choisir...</option>
+                                    <option value="Résultat / Performance">Résultat / Performance</option>
+                                    <option value="Satisfaction client">Satisfaction client</option>
+                                    <option value="Efficience / Coût">Efficience / Coût</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nom de l'indicateur *</label>
+                            <input type="text" class="form-control" id="teams-nom" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Objectif stratégique *</label>
+                            <textarea class="form-control" id="teams-objectif" rows="2" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Valeur référence</label>
+                                <input type="number" class="form-control" id="teams-valeurRef" step="0.01">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Cible *</label>
+                                <input type="number" class="form-control" id="teams-cible" step="0.01" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Seuil d'alerte</label>
+                                <input type="number" class="form-control" id="teams-seuil" step="0.01">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Valeur actuelle *</label>
+                                <input type="number" class="form-control" id="teams-valeurActuelle" step="0.01" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Unité *</label>
+                                <select class="form-select" id="teams-unite" required>
+                                    <option value="">Choisir</option>
+                                    <option value="%">%</option>
+                                    <option value="Nombre">Nombre</option>
+                                    <option value="Jours">Jours</option>
+                                    <option value="FCFA">FCFA</option>
+                                    <option value="Points">Points</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Périodicité *</label>
+                                <select class="form-select" id="teams-periodicite" required>
+                                    <option value="">Choisir</option>
+                                    <option value="Mensuelle">Mensuelle</option>
+                                    <option value="Trimestrielle">Trimestrielle</option>
+                                    <option value="Semestrielle">Semestrielle</option>
+                                    <option value="Annuelle">Annuelle</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Responsable *</label>
+                                <input type="text" class="form-control" id="teams-responsable" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Actions correctives</label>
+                            <textarea class="form-control" id="teams-actions" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Commentaire initial</label>
+                            <textarea class="form-control" id="teams-commentaire" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-teams" onclick="teamsSauvegarderIndicateur()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+    <script>
+        // Données des indicateurs (reprise de l'original)
+        let teamsIndicateurs = [
+            { id: 1, nom: "Taux de réalisation des activités planifiées", axe: "Performance opérationnelle", objectif: "Améliorer la productivité", type: "Résultat / Performance", definition: "Pourcentage des activités réalisées", valeurRef: 85, cible: 90, seuil: 80, valeurActuelle: 88, unite: "%", periodicite: "Mensuelle", responsable: "Chef de service", actions: "Réunion de suivi", pourcentageAtteinte: 97.78, statut: "Vert", historique: [{ periode: "Janvier 2024", valeur: 85, commentaire: "Démarrage conforme" }] },
+            { id: 2, nom: "Score de satisfaction client (NPS)", axe: "Satisfaction client", objectif: "Augmenter le niveau de satisfaction", type: "Satisfaction client", definition: "Net Promoter Score", valeurRef: 30, cible: 40, seuil: 20, valeurActuelle: 35, unite: "Points", periodicite: "Trimestrielle", responsable: "Service Qualité", actions: "Analyse des retours", pourcentageAtteinte: 87.5, statut: "Orange", historique: [{ periode: "T1 2024", valeur: 35, commentaire: "Progression" }] },
+            { id: 3, nom: "Taux de dépassement budgétaire", axe: "Maîtrise des coûts", objectif: "Respecter le budget", type: "Efficience / Coût", definition: "Écart entre dépenses et budget", valeurRef: 5, cible: 0, seuil: 10, valeurActuelle: 12, unite: "%", periodicite: "Mensuelle", responsable: "Contrôle de gestion", actions: "Revue des dépenses", pourcentageAtteinte: -140, statut: "Rouge", historique: [{ periode: "Février 2024", valeur: 12, commentaire: "Dépassement important" }] },
+            { id: 4, nom: "Taux de réalisation du plan de formation", axe: "Développement des compétences", objectif: "Former 100% des collaborateurs", type: "Développement / Formation", definition: "Pourcentage des heures de formation réalisées", valeurRef: 75, cible: 100, seuil: 60, valeurActuelle: 92, unite: "%", periodicite: "Trimestrielle", responsable: "Responsable formation", actions: "Programmer les formations restantes", pourcentageAtteinte: 92, statut: "Orange", historique: [] },
+            { id: 5, nom: "Taux d'absentéisme", axe: "Performance opérationnelle", objectif: "Réduire l'absentéisme à moins de 3%", type: "Résultat / Performance", definition: "Pourcentage de jours d'absence", valeurRef: 4.2, cible: 3, seuil: 5, valeurActuelle: 2.8, unite: "%", periodicite: "Mensuelle", responsable: "Responsable RH", actions: "Suivi individualisé", pourcentageAtteinte: 107, statut: "Vert", historique: [] },
+            { id: 6, nom: "Délai moyen de traitement des demandes", axe: "Satisfaction client", objectif: "Réduire le délai à moins de 48h", type: "Délai / Réactivité", definition: "Délai moyen", valeurRef: 72, cible: 48, seuil: 96, valeurActuelle: 52, unite: "Heures", periodicite: "Mensuelle", responsable: "Service client", actions: "Optimisation", pourcentageAtteinte: 92, statut: "Orange", historique: [] },
+            { id: 7, nom: "Taux de conformité aux procédures", axe: "Gestion des risques", objectif: "Atteindre 95% de conformité", type: "Qualité / Conformité", definition: "Pourcentage de conformité", valeurRef: 88, cible: 95, seuil: 80, valeurActuelle: 96, unite: "%", periodicite: "Trimestrielle", responsable: "Qualité", actions: "Formation continue", pourcentageAtteinte: 101, statut: "Vert", historique: [] },
+            { id: 8, nom: "Nombre d'idées d'amélioration proposées", axe: "Innovation", objectif: "Collecter 50 idées par an", type: "Activité / Production", definition: "Nombre d'idées", valeurRef: 35, cible: 50, seuil: 20, valeurActuelle: 42, unite: "Nombre", periodicite: "Semestrielle", responsable: "Responsable innovation", actions: "Campagne", pourcentageAtteinte: 84, statut: "Vert", historique: [] }
+        ];
+
+        // Variables globales
+        let teamsCurrentFilter = 'all';
+        let teamsCharts = {};
+        let teamsCurrentDirection = "Direction Générale";
+        let teamsActiveTab = 'indicators';
+        
+        const teamsMissionsParDirection = {
+            "Direction Générale": ["Développement stratégique", "Performance opérationnelle", "Gestion des risques", "Développement des compétences"],
+            "Direction Financière": ["Contrôle budgétaire", "Optimisation des coûts", "Gestion de trésorerie", "Reporting financier"],
+            "Direction RH": ["Gestion des talents", "Développement des compétences", "Climat social", "Politique de rémunération"],
+            "Direction Commerciale": ["Développement du CA", "Satisfaction client", "Fidélisation", "Expansion marché"],
+            "Direction Technique": ["Innovation technologique", "Qualité des produits", "Efficacité industrielle", "Maintenance"],
+            "Direction Opérations": ["Optimisation des processus", "Gestion supply chain", "Qualité opérationnelle", "Sécurité"]
+        };
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            const now = new Date();
+            document.getElementById('teams-current-year').textContent = now.getFullYear();
+            document.getElementById('teams-periode-courante').textContent = now.getFullYear();
+            document.getElementById('teams-update-date').textContent = now.toLocaleDateString('fr-FR');
+            
+            teamsChargerIndicateurs();
+            teamsInitialiserGraphiques();
+            teamsChargerCommentairesRecents();
+            teamsChargerHistorique();
+            teamsChargerResumeAxe();
+            teamsChargerActionsRequises();
+            
+            document.getElementById('teams-search-input').addEventListener('input', function(e) {
+                teamsFiltrerRecherche(e.target.value);
+            });
+        });
+
+        // Gestion des onglets
+        function teamsChangerOnglet(tab, element) {
+            document.querySelectorAll('.teams-nav .nav-link').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            
+            document.querySelectorAll('.teams-tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById(`teams-tab-${tab}`).style.display = 'block';
+            teamsActiveTab = tab;
+        }
+
+        // Chargement des indicateurs
+        function teamsChargerIndicateurs() {
+            const tbody = document.getElementById('teams-indicators-body');
+            tbody.innerHTML = '';
+            
+            let totalVerts = 0, totalOranges = 0, totalRouges = 0, totalPourcentage = 0;
+            
+            teamsIndicateurs.forEach(ind => {
+                if (!ind.statut) ind.statut = ind.pourcentageAtteinte >= 100 ? 'Vert' : ind.pourcentageAtteinte >= 80 ? 'Orange' : 'Rouge';
+                
+                if (ind.statut === 'Vert') totalVerts++;
+                else if (ind.statut === 'Orange') totalOranges++;
+                else if (ind.statut === 'Rouge') totalRouges++;
+                
+                totalPourcentage += ind.pourcentageAtteinte || 0;
+                
+                const row = document.createElement('tr');
+                row.setAttribute('data-id', ind.id);
+                row.setAttribute('data-statut', ind.statut);
+                
+                const periodiciteIcon = {
+                    'Mensuelle': '<span class="badge bg-secondary">M</span>',
+                    'Trimestrielle': '<span class="badge bg-secondary">T</span>',
+                    'Semestrielle': '<span class="badge bg-secondary">S</span>',
+                    'Annuelle': '<span class="badge bg-secondary">A</span>'
+                }[ind.periodicite] || '';
+                
+                row.innerHTML = `
+                    <td><strong>${ind.nom}</strong><br><small class="text-muted">${ind.type}</small></td>
+                    <td><span class="badge-axe-teams">${ind.axe}</span></td>
+                    <td><strong>${ind.valeurActuelle}</strong> ${ind.unite}</td>
+                    <td>${ind.cible} ${ind.unite}</td>
+                    <td>${ind.pourcentageAtteinte.toFixed(1)}%</td>
+                    <td><span class="status-${ind.statut.toLowerCase()}">${ind.statut}</span></td>
+                    <td>${periodiciteIcon} ${ind.periodicite}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="teamsEditerIndicateur(${ind.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-info me-1" onclick="teamsVoirDetails(${ind.id})"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="teamsSupprimerIndicateur(${ind.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            document.getElementById('teams-kpi-total').textContent = teamsIndicateurs.length;
+            document.getElementById('teams-kpi-verts').textContent = totalVerts;
+            document.getElementById('teams-kpi-oranges').textContent = totalOranges;
+            document.getElementById('teams-kpi-rouges').textContent = totalRouges;
+            
+            const tauxGlobal = teamsIndicateurs.length ? (teamsIndicateurs.reduce((s, i) => s + Math.max(i.pourcentageAtteinte, 0), 0) / teamsIndicateurs.length).toFixed(1) : 0;
+            document.getElementById('teams-taux-global').textContent = tauxGlobal + '%';
+            document.getElementById('teams-progress-bar').style.width = Math.min(tauxGlobal, 100) + '%';
+            
+            document.getElementById('teams-filter-info').innerHTML = `Affichage de <strong>${teamsIndicateurs.length}</strong> indicateurs`;
+            
+            teamsMettreAJourGraphiques();
+        }
+
+        // Calcul statut
+        function teamsCalculerStatut(pourcentage) {
+            if (pourcentage >= 100) return 'Vert';
+            if (pourcentage >= 80) return 'Orange';
+            return 'Rouge';
+        }
+
+        // Filtres
+        function teamsFiltrerStatut(statut, element) {
+            document.querySelectorAll('.filter-pill').forEach(el => el.classList.remove('active'));
+            element.classList.add('active');
+            teamsCurrentFilter = statut;
+            
+            const rows = document.querySelectorAll('#teams-indicators-body tr');
+            let visible = 0;
+            rows.forEach(row => {
+                if (statut === 'all' || row.getAttribute('data-statut') === statut) {
+                    row.style.display = '';
+                    visible++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            document.getElementById('teams-filter-info').innerHTML = `Affichage de <strong>${visible}</strong> indicateurs`;
+        }
+
+        function teamsFiltrerRecherche(term) {
+            const rows = document.querySelectorAll('#teams-indicators-body tr');
+            let visible = 0;
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(term.toLowerCase()) && (teamsCurrentFilter === 'all' || row.getAttribute('data-statut') === teamsCurrentFilter)) {
+                    row.style.display = '';
+                    visible++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            document.getElementById('teams-filter-info').innerHTML = `Affichage de <strong>${visible}</strong> indicateurs`;
+        }
+
+        function teamsRechercher() {
+            teamsFiltrerRecherche(document.getElementById('teams-search-input').value);
+        }
+
+        // Ajouter / Éditer
+        function teamsAjouterIndicateur() {
+            document.getElementById('teams-modalTitle').textContent = 'Ajouter un indicateur';
+            document.getElementById('teams-indicatorForm').reset();
+            document.getElementById('teams-indicatorId').value = '';
+            new bootstrap.Modal(document.getElementById('teams-addIndicatorModal')).show();
+        }
+
+        function teamsEditerIndicateur(id) {
+            const ind = teamsIndicateurs.find(i => i.id === id);
+            if (!ind) return;
+            
+            document.getElementById('teams-modalTitle').textContent = 'Modifier l\'indicateur';
+            document.getElementById('teams-indicatorId').value = ind.id;
+            document.getElementById('teams-nom').value = ind.nom;
+            document.getElementById('teams-axe').value = ind.axe;
+            document.getElementById('teams-type').value = ind.type;
+            document.getElementById('teams-objectif').value = ind.objectif;
+            document.getElementById('teams-valeurRef').value = ind.valeurRef || '';
+            document.getElementById('teams-cible').value = ind.cible;
+            document.getElementById('teams-seuil').value = ind.seuil || '';
+            document.getElementById('teams-valeurActuelle').value = ind.valeurActuelle;
+            document.getElementById('teams-unite').value = ind.unite;
+            document.getElementById('teams-periodicite').value = ind.periodicite;
+            document.getElementById('teams-responsable').value = ind.responsable || '';
+            document.getElementById('teams-actions').value = ind.actions || '';
+            
+            new bootstrap.Modal(document.getElementById('teams-addIndicatorModal')).show();
+        }
+
+        function teamsSauvegarderIndicateur() {
+            const form = document.getElementById('teams-indicatorForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const id = document.getElementById('teams-indicatorId').value;
+            const nouveau = {
+                id: id ? parseInt(id) : Date.now(),
+                nom: document.getElementById('teams-nom').value,
+                axe: document.getElementById('teams-axe').value,
+                type: document.getElementById('teams-type').value,
+                objectif: document.getElementById('teams-objectif').value,
+                valeurRef: parseFloat(document.getElementById('teams-valeurRef').value) || null,
+                cible: parseFloat(document.getElementById('teams-cible').value),
+                seuil: parseFloat(document.getElementById('teams-seuil').value) || null,
+                valeurActuelle: parseFloat(document.getElementById('teams-valeurActuelle').value),
+                unite: document.getElementById('teams-unite').value,
+                periodicite: document.getElementById('teams-periodicite').value,
+                responsable: document.getElementById('teams-responsable').value,
+                actions: document.getElementById('teams-actions').value,
+                historique: []
+            };
+            
+            nouveau.pourcentageAtteinte = (nouveau.valeurActuelle / nouveau.cible) * 100;
+            nouveau.statut = teamsCalculerStatut(nouveau.pourcentageAtteinte);
+            
+            if (id) {
+                const index = teamsIndicateurs.findIndex(i => i.id === parseInt(id));
+                if (index !== -1) {
+                    nouveau.historique = teamsIndicateurs[index].historique || [];
+                    teamsIndicateurs[index] = nouveau;
+                }
+            } else {
+                teamsIndicateurs.push(nouveau);
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('teams-addIndicatorModal')).hide();
+            teamsChargerIndicateurs();
+            teamsChargerCommentairesRecents();
+            teamsChargerActionsRequises();
+            alert('Indicateur enregistré !');
+        }
+
+        function teamsSupprimerIndicateur(id) {
+            if (confirm('Supprimer cet indicateur ?')) {
+                teamsIndicateurs = teamsIndicateurs.filter(i => i.id !== id);
+                teamsChargerIndicateurs();
+                teamsChargerActionsRequises();
+            }
+        }
+
+        function teamsVoirDetails(id) {
+            const ind = teamsIndicateurs.find(i => i.id === id);
+            if (ind) {
+                alert(`Détails: ${ind.nom}\nAxe: ${ind.axe}\nValeur: ${ind.valeurActuelle} ${ind.unite}\nCible: ${ind.cible} ${ind.unite}\n% Atteinte: ${ind.pourcentageAtteinte.toFixed(1)}%\nStatut: ${ind.statut}\nResponsable: ${ind.responsable}\nActions: ${ind.actions || 'Aucune'}`);
+            }
+        }
+
+        // Graphiques
+        function teamsInitialiserGraphiques() {
+            const ctxStatut = document.getElementById('teams-statutChart').getContext('2d');
+            teamsCharts.statut = new Chart(ctxStatut, {
+                type: 'doughnut',
+                data: { labels: ['Vert', 'Orange', 'Rouge'], datasets: [{ data: [5,2,1], backgroundColor: ['#13A10E', '#F7630C', '#D13438'] }] }
+            });
+            
+            const ctxAxe = document.getElementById('teams-axeChart').getContext('2d');
+            teamsCharts.axe = new Chart(ctxAxe, {
+                type: 'bar',
+                data: { labels: ['Perf', 'Sat', 'Coûts', 'Comp', 'Innov', 'Risq'], datasets: [{ label: 'Taux atteinte', data: [102,90,92,92,84,101], backgroundColor: '#6264A7' }] }
+            });
+            
+            const ctxEvol = document.getElementById('teams-evolutionChart').getContext('2d');
+            teamsCharts.evolution = new Chart(ctxEvol, {
+                type: 'line',
+                data: { labels: ['Nov', 'Déc', 'Jan', 'Fév', 'Mar'], datasets: [
+                    { label: 'Performance', data: [82,85,88,90,92], borderColor: '#13A10E', fill: false },
+                    { label: 'Satisfaction', data: [28,30,32,35,37], borderColor: '#F7630C', fill: false },
+                    { label: 'Coûts', data: [3,5,8,10,12], borderColor: '#D13438', fill: false }
+                ]}
+            });
+        }
+
+        function teamsMettreAJourGraphiques() {
+            if (!teamsCharts.statut) return;
+            const verts = teamsIndicateurs.filter(i => i.statut === 'Vert').length;
+            const oranges = teamsIndicateurs.filter(i => i.statut === 'Orange').length;
+            const rouges = teamsIndicateurs.filter(i => i.statut === 'Rouge').length;
+            teamsCharts.statut.data.datasets[0].data = [verts, oranges, rouges];
+            teamsCharts.statut.update();
+        }
+
+        // Commentaires
+        function teamsChargerCommentairesRecents() {
+            const container = document.getElementById('teams-comments-container');
+            container.innerHTML = '';
+            const commentaires = [];
+            teamsIndicateurs.forEach(ind => {
+                if (ind.historique) ind.historique.forEach(h => {
+                    commentaires.push({ indicateur: ind.nom, ...h });
+                });
+            });
+            commentaires.slice(0, 5).forEach(c => {
+                container.innerHTML += `<div class="historique-item p-2 mb-2 bg-light"><strong>${c.indicateur}</strong><br><small>${c.periode}: ${c.commentaire}</small></div>`;
+            });
+        }
+
+        function teamsChargerHistorique() {
+            const container = document.getElementById('teams-historique-container');
+            container.innerHTML = '';
+            teamsIndicateurs.slice(0, 3).forEach(ind => {
+                if (ind.historique) ind.historique.forEach(h => {
+                    container.innerHTML += `<div class="historique-item p-2 mb-2 bg-light"><strong>${ind.nom}</strong> - ${h.periode}: ${h.valeur} (${h.commentaire})</div>`;
+                });
+            });
+        }
+
+        function teamsChargerResumeAxe() {
+            const container = document.getElementById('teams-axe-summary');
+            container.innerHTML = '';
+            const axes = {};
+            teamsIndicateurs.forEach(ind => {
+                if (!axes[ind.axe]) axes[ind.axe] = { verts:0, oranges:0, rouges:0, total:0 };
+                axes[ind.axe][ind.statut.toLowerCase()]++;
+                axes[ind.axe].total++;
+            });
+            Object.keys(axes).forEach(axe => {
+                container.innerHTML += `<div class="col-md-4 mb-2"><div class="p-2 border"><strong>${axe}</strong><br>V:${axes[axe].verts} O:${axes[axe].oranges} R:${axes[axe].rouges}</div></div>`;
+            });
+        }
+
+        function teamsChargerActionsRequises() {
+            const container = document.getElementById('teams-actions-requises');
+            container.innerHTML = '';
+            const actions = teamsIndicateurs.filter(i => i.statut === 'Rouge' || i.statut === 'Orange').slice(0, 3);
+            if (actions.length === 0) {
+                container.innerHTML = '<div class="alert alert-success">Aucune action urgente</div>';
+                return;
+            }
+            actions.forEach(ind => {
+                container.innerHTML += `<div class="alert alert-${ind.statut === 'Rouge' ? 'danger' : 'warning'} mb-2 py-2"><strong>${ind.nom}</strong><br><small>${ind.actions || 'Action à définir'}</small></div>`;
+            });
+        }
+
+        // Changement direction
+        function teamsChangerDirection(nouvelle, directeur) {
+            teamsCurrentDirection = nouvelle;
+            document.getElementById('teams-current-direction').textContent = nouvelle;
+            document.getElementById('teams-direction-title').textContent = nouvelle;
+            document.getElementById('teams-directeur-nom').textContent = directeur;
+            
+            const missions = teamsMissionsParDirection[nouvelle] || teamsMissionsParDirection["Direction Générale"];
+            const list = document.getElementById('teams-missions-list');
+            list.innerHTML = '';
+            missions.forEach(m => list.innerHTML += `<li>${m}</li>`);
+        }
+
+        // Exports
+        function teamsExporterPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.text('Tableau de Bord Stratégique - Microsoft Teams', 20, 20);
+            doc.text(`Direction: ${teamsCurrentDirection} - ${new Date().getFullYear()}`, 20, 30);
+            
+            const headers = [['Indicateur', 'Axe', 'Valeur', 'Cible', '%', 'Statut']];
+            const data = teamsIndicateurs.map(i => [
+                i.nom.substring(0, 30), i.axe, `${i.valeurActuelle}${i.unite}`, `${i.cible}${i.unite}`, 
+                i.pourcentageAtteinte.toFixed(1)+'%', i.statut
+            ]);
+            
+            doc.autoTable({ head: headers, body: data, startY: 40 });
+            doc.save(`teams_${teamsCurrentDirection.replace(/\s/g,'_')}.pdf`);
+        }
+
+        function teamsExporterExcel() {
+            let csv = "Indicateur;Axe;Valeur;Cible;% Atteinte;Statut\n";
+            teamsIndicateurs.forEach(i => {
+                csv += `"${i.nom}";"${i.axe}";${i.valeurActuelle};${i.cible};${i.pourcentageAtteinte.toFixed(1)}%;"${i.statut}"\n`;
+            });
+            const blob = new Blob(["\ufeff"+csv], {type: 'text/csv'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `teams_export.csv`;
+            link.click();
+        }
+
+        function teamsPartagerLien() {
+            navigator.clipboard.writeText(window.location.href).then(() => alert('Lien copié !'));
+        }
+
+        // Exposer globalement
+        window.teamsChangerOnglet = teamsChangerOnglet;
+        window.teamsChangerDirection = teamsChangerDirection;
+        window.teamsAjouterIndicateur = teamsAjouterIndicateur;
+        window.teamsEditerIndicateur = teamsEditerIndicateur;
+        window.teamsSupprimerIndicateur = teamsSupprimerIndicateur;
+        window.teamsVoirDetails = teamsVoirDetails;
+        window.teamsSauvegarderIndicateur = teamsSauvegarderIndicateur;
+        window.teamsFiltrerStatut = teamsFiltrerStatut;
+        window.teamsRechercher = teamsRechercher;
+        window.teamsExporterPDF = teamsExporterPDF;
+        window.teamsExporterExcel = teamsExporterExcel;
+        window.teamsPartagerLien = teamsPartagerLien;
+    </script>
+</body>
+</html>
