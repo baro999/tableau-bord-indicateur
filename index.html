@@ -3,641 +3,901 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau de Bord Stratégique - Microsoft Teams</title>
-    <!-- Bootstrap 5 -->
+    <title>Tableau de Bord Stratégique - Suivi Intégré Complet</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Fluent UI (Microsoft Design) -->
-    <link rel="stylesheet" href="https://static2.sharepointonline.com/files/fabric/office-ui-fabric-core/11.0.0/css/fabric.min.css">
-    <!-- Teams Custom CSS -->
     <style>
         :root {
-            --teams-purple: #6264A7;
-            --teams-purple-light: #8B8CC7;
-            --teams-purple-dark: #494B83;
-            --teams-gray: #F0F2F4;
-            --teams-gray-dark: #E1DFDD;
-            --teams-black: #252423;
-            --teams-white: #FFFFFF;
-            --teams-green: #13A10E;
-            --teams-orange: #F7630C;
-            --teams-red: #D13438;
-            --teams-blue: #0078D4;
+            --vert: #28a745;
+            --orange: #ffc107;
+            --rouge: #dc3545;
+            --bleu-fonce: #2E75B6;
+            --bleu-clair: #5B9BD5;
+            --gris-clair: #f8f9fa;
+            --gris-moyen: #e9ecef;
+            --violet-projet: #6f42c1;
+            --orange-probleme: #fd7e14;
+            --vert-pta: #20c997;
+            --rose-point: #e83e8c;
         }
-
+        
         body {
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
-            background-color: #F5F5F5;
-            margin: 0;
-            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
         }
-
-        /* Teams Header */
-        .teams-header {
-            background: linear-gradient(135deg, var(--teams-purple) 0%, var(--teams-purple-light) 100%);
-            color: white;
-            padding: 12px 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--bleu-fonce) !important;
         }
-
-        .teams-header h2 {
-            margin: 0;
-            font-size: 1.5rem;
-            font-weight: 600;
-        }
-
-        .teams-header .badge-teams {
-            background-color: rgba(255,255,255,0.2);
-            color: white;
-            font-size: 0.8rem;
-            padding: 4px 8px;
-            border-radius: 12px;
-            margin-left: 10px;
-        }
-
-        /* Navigation Teams-like */
-        .teams-nav {
-            background-color: var(--teams-gray);
-            border-bottom: 1px solid var(--teams-gray-dark);
-            padding: 8px 20px;
-        }
-
-        .teams-nav .nav-link {
-            color: var(--teams-black);
-            font-weight: 500;
-            padding: 8px 16px;
-            border-radius: 4px;
-            margin-right: 8px;
-        }
-
-        .teams-nav .nav-link:hover {
-            background-color: rgba(98, 100, 167, 0.1);
-        }
-
-        .teams-nav .nav-link.active {
-            background-color: var(--teams-purple);
-            color: white;
-        }
-
-        /* Cards style Teams */
-        .teams-card {
-            background: white;
-            border-radius: 4px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            border: 1px solid var(--teams-gray-dark);
+        
+        .card {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
             margin-bottom: 20px;
-            transition: all 0.2s;
         }
-
-        .teams-card:hover {
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
         }
-
-        .teams-card-header {
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--teams-gray-dark);
-            background-color: #FAF9F8;
+        
+        .card-header {
+            background-color: var(--bleu-fonce);
+            color: white;
             font-weight: 600;
-            color: var(--teams-black);
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .statut-vert, .statut-resolu, .statut-realise {
+            background-color: rgba(40, 167, 69, 0.15);
+            color: var(--vert);
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border-left: 4px solid var(--vert);
+        }
+        
+        .statut-orange, .statut-encours {
+            background-color: rgba(255, 193, 7, 0.15);
+            color: var(--orange);
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border-left: 4px solid var(--orange);
+        }
+        
+        .statut-rouge, .statut-nonresolu, .statut-retard {
+            background-color: rgba(220, 53, 69, 0.15);
+            color: var(--rouge);
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border-left: 4px solid var(--rouge);
         }
 
-        .teams-card-body {
+        .statut-nonlance {
+            background-color: rgba(108, 117, 125, 0.15);
+            color: #6c757d;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 5px;
+            border-left: 4px solid #6c757d;
+        }
+        
+        .kpi-card {
+            text-align: center;
             padding: 20px;
         }
-
-        /* KPI Cards */
-        .kpi-teams {
-            background-color: #F8F8F8;
-            border-radius: 4px;
-            padding: 16px;
-            text-align: center;
-            border-left: 4px solid var(--teams-purple);
-        }
-
-        .kpi-teams .value {
-            font-size: 2.2rem;
+        
+        .kpi-value {
+            font-size: 2.5rem;
             font-weight: 700;
-            color: var(--teams-black);
-            line-height: 1.2;
+            margin: 10px 0;
         }
-
-        .kpi-teams .label {
+        
+        .kpi-label {
             font-size: 0.9rem;
-            color: #666;
+            color: #6c757d;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
         }
-
-        .kpi-teams.vert { border-left-color: var(--teams-green); }
-        .kpi-teams.orange { border-left-color: var(--teams-orange); }
-        .kpi-teams.rouge { border-left-color: var(--teams-red); }
-
-        /* Status indicators */
-        .status-vert {
-            background-color: #E6F2E6;
-            color: #107C10;
-            padding: 4px 12px;
-            border-radius: 16px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-
-        .status-orange {
-            background-color: #FFF4E5;
-            color: #D83B01;
-            padding: 4px 12px;
-            border-radius: 16px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-
-        .status-rouge {
-            background-color: #FDE7E9;
-            color: #A4262C;
-            padding: 4px 12px;
-            border-radius: 16px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            display: inline-block;
-        }
-
-        /* Table style Teams */
-        .table-teams {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table-teams th {
-            background-color: #FAF9F8;
-            color: var(--teams-black);
-            font-weight: 600;
-            padding: 12px;
-            text-align: left;
-            border-bottom: 2px solid var(--teams-gray-dark);
-        }
-
-        .table-teams td {
-            padding: 12px;
-            border-bottom: 1px solid var(--teams-gray-dark);
-            vertical-align: middle;
-        }
-
-        .table-teams tr:hover {
-            background-color: #F3F2F1;
-        }
-
-        /* Buttons Teams style */
-        .btn-teams {
-            background-color: var(--teams-purple);
+        
+        .table-indicateurs th {
+            background-color: var(--bleu-clair);
             color: white;
             border: none;
-            padding: 8px 16px;
-            border-radius: 2px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s;
         }
 
-        .btn-teams:hover {
-            background-color: var(--teams-purple-dark);
+        .table-problemes th {
+            background-color: var(--orange-probleme);
             color: white;
+            border: none;
         }
 
-        .btn-teams-outline {
-            background-color: transparent;
-            color: var(--teams-purple);
-            border: 1px solid var(--teams-purple);
-            padding: 8px 16px;
-            border-radius: 2px;
-            font-weight: 600;
-            cursor: pointer;
+        .table-projet th {
+            background-color: var(--violet-projet);
+            color: white;
+            border: none;
         }
 
-        .btn-teams-outline:hover {
-            background-color: rgba(98, 100, 167, 0.1);
+        .table-pta th {
+            background-color: var(--vert-pta);
+            color: white;
+            border: none;
         }
 
-        /* Progress bar */
-        .progress-teams {
-            height: 8px;
-            background-color: #EDEBE9;
-            border-radius: 4px;
-            overflow: hidden;
+        .table-points th {
+            background-color: var(--rose-point);
+            color: white;
+            border: none;
         }
-
-        .progress-bar-teams {
-            height: 100%;
-            background-color: var(--teams-purple);
+        
+        .table-indicateurs td, .table-problemes td, .table-projet td, .table-pta td, .table-points td {
+            vertical-align: middle;
         }
-
-        .progress-bar-teams.vert { background-color: var(--teams-green); }
-        .progress-bar-teams.orange { background-color: var(--teams-orange); }
-        .progress-bar-teams.rouge { background-color: var(--teams-red); }
-
-        /* Badges */
-        .badge-axe-teams {
-            background-color: #F3F2F1;
-            color: var(--teams-black);
-            padding: 4px 12px;
-            border-radius: 16px;
+        
+        .progress {
+            height: 25px;
+            border-radius: 5px;
+        }
+        
+        .badge-axe {
+            background-color: #e3f2fd;
+            color: var(--bleu-fonce);
+            padding: 5px 10px;
+            border-radius: 20px;
             font-size: 0.8rem;
             font-weight: 600;
         }
 
-        /* Filter pills */
-        .filter-pill {
-            display: inline-block;
-            padding: 6px 16px;
+        .badge-direction {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 5px 10px;
             border-radius: 20px;
-            background-color: #F3F2F1;
-            color: var(--teams-black);
-            font-weight: 500;
-            cursor: pointer;
-            margin-right: 8px;
-            margin-bottom: 8px;
-            transition: all 0.2s;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
 
-        .filter-pill:hover {
-            background-color: #E1DFDD;
+        .badge-point {
+            background-color: #fce4ec;
+            color: #c2185b;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
         }
-
-        .filter-pill.active {
-            background-color: var(--teams-purple);
+        
+        .badge-objectif {
+            background-color: #fff3e0;
+            color: #e65100;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            background-color: white;
+            border-radius: 0 0 10px 10px;
+            padding: 20px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: white;
+            border-bottom-color: white;
+            color: var(--bleu-fonce);
+            font-weight: 600;
+        }
+        
+        .btn-exporter {
+            background-color: var(--bleu-fonce);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+        
+        .btn-exporter:hover {
+            background-color: #245c99;
             color: white;
         }
 
-        /* Modal Teams style */
-        .modal-teams .modal-content {
-            border-radius: 4px;
+        .btn-projet {
+            background-color: var(--violet-projet);
+            color: white;
             border: none;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+        
+        .btn-projet:hover {
+            background-color: #5a32a3;
+            color: white;
         }
 
-        .modal-teams .modal-header {
-            background-color: #FAF9F8;
-            border-bottom: 1px solid var(--teams-gray-dark);
+        .btn-pta {
+            background-color: var(--vert-pta);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+        
+        .btn-pta:hover {
+            background-color: #1aa179;
+            color: white;
         }
 
-        .modal-teams .modal-footer {
-            border-top: 1px solid var(--teams-gray-dark);
+        .btn-point {
+            background-color: var(--rose-point);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+        
+        .btn-point:hover {
+            background-color: #c2185b;
+            color: white;
+        }
+        
+        .historique-item {
+            border-left: 4px solid var(--bleu-clair);
+            padding: 15px;
+            margin-bottom: 15px;
+            background-color: var(--gris-clair);
+            border-radius: 5px;
+        }
+        
+        .guide-section {
+            background-color: var(--gris-clair);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .shortcut-key {
+            background-color: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+        
+        .search-box {
+            max-width: 300px;
+        }
+        
+        .modal-lg {
+            max-width: 90%;
+        }
+        
+        .direction-indicator {
+            background-color: var(--bleu-clair);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
         }
 
-        /* Teams app iframe simulation */
-        .teams-frame {
-            background-color: white;
-            border-radius: 4px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            min-height: 600px;
+        .project-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
         }
-
-        /* Utilities */
-        .bg-teams-light { background-color: #F8F8F8; }
-        .text-teams-purple { color: var(--teams-purple); }
-        .border-teams { border: 1px solid var(--teams-gray-dark); }
-
-        /* Responsive */
+        
+        .export-buttons {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+        
+        .badge-statut {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .badge-statut:hover {
+            opacity: 0.8;
+        }
+        
+        .methode-calcul {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--bleu-fonce);
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        /* Styles améliorés pour les projets */
+        .project-card-modern {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            overflow: hidden;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .project-card-modern:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        
+        .project-header {
+            background: linear-gradient(135deg, var(--violet-projet) 0%, #8a5cc5 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .project-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .project-title i {
+            font-size: 1.5rem;
+        }
+        
+        .project-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .project-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .project-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .project-actions .btn-light {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .project-actions .btn-light:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        
+        .project-content {
+            padding: 25px;
+        }
+        
+        .project-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .project-info-item {
+            background: var(--gris-clair);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--violet-projet);
+        }
+        
+        .project-info-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #6c757d;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        
+        .project-info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2c3e50;
+            word-wrap: break-word;
+        }
+        
+        .project-info-value small {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #6c757d;
+        }
+        
+        .project-progress-container {
+            margin-top: 15px;
+        }
+        
+        .project-progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .project-progress-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        .project-progress-percent {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--vert);
+        }
+        
+        .project-progress-bar {
+            height: 12px;
+            border-radius: 6px;
+            background-color: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .project-progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--vert) 0%, #5cb85c 100%);
+            transition: width 0.3s ease;
+        }
+        
+        .project-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
         @media (max-width: 768px) {
-            .teams-header h2 { font-size: 1.2rem; }
-            .teams-nav .nav-link { padding: 6px 10px; }
+            .project-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .project-section-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .project-section-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+            color: var(--violet-projet);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .project-section-header i {
+            font-size: 1.1rem;
+        }
+        
+        .project-section-body {
+            padding: 15px 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .project-market-item {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            transition: background 0.2s;
+        }
+        
+        .project-market-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .project-market-item:last-child {
+            border-bottom: none;
+        }
+        
+        .project-market-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .project-market-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .project-market-details span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .project-team-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .project-team-item:last-child {
+            border-bottom: none;
+        }
+        
+        .project-team-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #495057;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .project-team-info {
+            flex: 1;
+        }
+        
+        .project-team-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .project-team-role {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .text-truncate-custom {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .project-empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+        
+        .project-empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #dee2e6;
         }
     </style>
 </head>
 <body>
-    <!-- Microsoft Teams Header -->
-    <div class="teams-header d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center">
-            <i class="fas fa-chart-line me-3" style="font-size: 1.5rem;"></i>
-            <h2>Tableau de Bord Stratégique <span class="badge-teams">Microsoft Teams</span></h2>
-        </div>
-        <div class="d-flex align-items-center">
-            <div class="dropdown me-3">
-                <button class="btn btn-teams-outline dropdown-toggle text-white border-white" type="button" id="teamsDirectionDropdown" data-bs-toggle="dropdown">
-                    <i class="fas fa-building me-2"></i>
-                    <span id="teams-current-direction">Direction Générale</span>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-chart-line me-2"></i>Tableau de Bord Stratégique
+            </a>
+            <div class="d-flex align-items-center">
+                <div class="dropdown me-3">
+                    <button class="btn btn-direction dropdown-toggle" type="button" id="directionDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-building me-2"></i>
+                        <span id="current-direction">Toutes les directions</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" id="direction-menu" style="max-height: 300px; overflow-y: auto;"></ul>
+                </div>
+                <span class="me-3 d-none d-md-block">Période: <strong id="current-year"></strong></span>
+                <div class="dropdown me-2">
+                    <button class="btn btn-exporter dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-download me-2"></i>Exporter
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" onclick="exporterPDF()"><i class="fas fa-file-pdf me-2 text-danger"></i>PDF</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exporterExcel()"><i class="fas fa-file-excel me-2 text-success"></i>Excel</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exporterCSV()"><i class="fas fa-file-csv me-2 text-primary"></i>CSV</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#" onclick="exporterModule('indicateurs')">Indicateurs</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exporterModule('problemes')">Problem Solving</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exporterModule('projets')">Projets</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exporterModule('pta')">PTA</a></li>
+                        <li><a class="dropdown-item" href="#" onclick="exporterModule('points')">Points Focaux</a></li>
+                    </ul>
+                </div>
+                <button class="btn btn-outline-secondary" onclick="imprimer()">
+                    <i class="fas fa-print"></i>
                 </button>
-                <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Générale', 'M. Jean Dupont')">Direction Générale</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Financière', 'Mme Sophie Martin')">Direction Financière</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction RH', 'M. Pierre Dubois')">Direction RH</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Commerciale', 'Mme Julie Leroy')">Direction Commerciale</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Technique', 'M. Thomas Moreau')">Direction Technique</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="teamsChangerDirection('Direction Opérations', 'M. Laurent Petit')">Direction Opérations</a></li>
-                </ul>
-            </div>
-            <span class="me-3"><i class="far fa-calendar-alt me-1"></i><strong id="teams-current-year"></strong></span>
-            <button class="btn btn-teams me-2" onclick="teamsExporterPDF()">
-                <i class="fas fa-file-pdf me-2"></i>Exporter
-            </button>
-            <div class="dropdown">
-                <button class="btn btn-teams-outline text-white border-white" data-bs-toggle="dropdown">
-                    <i class="fas fa-ellipsis-h"></i>
-                </button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#" onclick="teamsExporterExcel()"><i class="fas fa-file-excel me-2"></i>Export Excel</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="teamsPartagerLien()"><i class="fas fa-share-alt me-2"></i>Partager</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Paramètres</a></li>
-                </ul>
             </div>
         </div>
-    </div>
+    </nav>
 
-    <!-- Navigation secondaire (type Teams) -->
-    <div class="teams-nav">
-        <ul class="nav">
-            <li class="nav-item">
-                <a class="nav-link active" href="#" data-tab="indicators" onclick="teamsChangerOnglet('indicators', this)">
-                    <i class="fas fa-table me-2"></i>Indicateurs
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#" data-tab="historique" onclick="teamsChangerOnglet('historique', this)">
-                    <i class="fas fa-history me-2"></i>Historique
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#" data-tab="analyse" onclick="teamsChangerOnglet('analyse', this)">
-                    <i class="fas fa-chart-bar me-2"></i>Analyse
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#" data-tab="guide" onclick="teamsChangerOnglet('guide', this)">
-                    <i class="fas fa-book me-2"></i>Guide
-                </a>
-            </li>
-        </ul>
-    </div>
-
-    <!-- Contenu principal -->
-    <div class="container-fluid py-4">
+    <div class="container-fluid mt-4">
         <div class="row">
-            <!-- Colonne de gauche - KPI et résumé -->
+            <!-- Sidebar -->
             <div class="col-lg-3">
-                <!-- Direction card -->
-                <div class="teams-card">
-                    <div class="teams-card-header">
-                        <i class="fas fa-building me-2"></i>Présentation Direction
+                <!-- Vue d'ensemble -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-building me-2"></i>Vue d'ensemble
                     </div>
-                    <div class="teams-card-body">
-                        <h5 id="teams-direction-title">Direction Générale</h5>
-                        <p class="mb-1"><small class="text-muted">Directeur:</small> <strong id="teams-directeur-nom">M. Jean Dupont</strong></p>
-                        <p class="mb-1"><small class="text-muted">Période:</small> <strong id="teams-periode-courante">2024</strong></p>
-                        <p class="mb-3"><small class="text-muted">Mise à jour:</small> <strong id="teams-update-date"></strong></p>
-                        <hr>
-                        <h6>Missions clés:</h6>
-                        <ul class="small ps-3" id="teams-missions-list">
-                            <li>Développement stratégique</li>
-                            <li>Performance opérationnelle</li>
-                            <li>Gestion des risques</li>
-                            <li>Développement des compétences</li>
-                        </ul>
+                    <div class="card-body">
+                        <p>
+                            <span class="direction-indicator" id="direction-indicator">
+                                <i class="fas fa-filter me-2"></i>
+                                <span id="direction-indicator-text">Toutes les directions</span>
+                            </span>
+                        </p>
+                        <div class="small">
+                            <strong>Modules :</strong><br>
+                            <span class="badge bg-primary me-1">Indicateurs</span>
+                            <span class="badge bg-warning text-dark me-1">Problem Solving</span>
+                            <span class="badge bg-success me-1">PTA</span>
+                            <span class="badge bg-danger me-1">Points Focaux</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- KPI résumé -->
-                <div class="teams-card">
-                    <div class="teams-card-header">
-                        <i class="fas fa-tachometer-alt me-2"></i>Synthèse Performance
+                <!-- KPI -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-tachometer-alt me-2"></i>KPIs
                     </div>
-                    <div class="teams-card-body">
-                        <div class="row g-3">
-                            <div class="col-6">
-                                <div class="kpi-teams">
-                                    <div class="value" id="teams-kpi-total">8</div>
-                                    <div class="label">Indicateurs</div>
-                                </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <div class="kpi-value" id="kpi-indicateurs">0</div>
+                                <div class="kpi-label">Indicateurs</div>
                             </div>
-                            <div class="col-6">
-                                <div class="kpi-teams vert">
-                                    <div class="value" id="teams-kpi-verts">5</div>
-                                    <div class="label">Atteints</div>
-                                </div>
+                            <div class="col-6 mb-3">
+                                <div class="kpi-value" id="kpi-problemes">0</div>
+                                <div class="kpi-label">Problèmes</div>
                             </div>
-                            <div class="col-6">
-                                <div class="kpi-teams orange">
-                                    <div class="value" id="teams-kpi-oranges">2</div>
-                                    <div class="label">En alerte</div>
-                                </div>
+                            <div class="col-6 mb-3">
+                                <div class="kpi-value" id="kpi-projets">0</div>
+                                <div class="kpi-label">Projets</div>
                             </div>
-                            <div class="col-6">
-                                <div class="kpi-teams rouge">
-                                    <div class="value" id="teams-kpi-rouges">1</div>
-                                    <div class="label">Critiques</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mt-4">
-                            <div class="d-flex justify-content-between mb-2">
-                                <small>Taux d'atteinte global</small>
-                                <small id="teams-taux-global">85%</small>
-                            </div>
-                            <div class="progress-teams">
-                                <div class="progress-bar-teams" id="teams-progress-bar" style="width: 85%"></div>
+                            <div class="col-6 mb-3">
+                                <div class="kpi-value" id="kpi-activites">0</div>
+                                <div class="kpi-label">Activités PTA</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Légende -->
-                <div class="teams-card">
-                    <div class="teams-card-header">
+                <div class="card">
+                    <div class="card-header">
                         <i class="fas fa-info-circle me-2"></i>Légende
                     </div>
-                    <div class="teams-card-body">
-                        <div class="d-flex align-items-center mb-2">
-                            <span class="status-vert me-2">Vert</span>
-                            <small>Cible atteinte (≥100%)</small>
-                        </div>
-                        <div class="d-flex align-items-center mb-2">
-                            <span class="status-orange me-2">Orange</span>
-                            <small>Alerte (≥80%)</small>
-                        </div>
-                        <div class="d-flex align-items-center mb-3">
-                            <span class="status-rouge me-2">Rouge</span>
-                            <small>Critique (&lt;80%)</small>
-                        </div>
+                    <div class="card-body">
+                        <h6>Indicateurs</h6>
+                        <div><span class="statut-vert me-2">Vert</span> ≥ 100%</div>
+                        <div><span class="statut-orange me-2">Orange</span> ≥ 80%</div>
+                        <div><span class="statut-rouge me-2">Rouge</span> < 80%</div>
                         <hr>
-                        <div class="small">
-                            <strong>Périodicités:</strong><br>
-                            <span class="badge bg-secondary me-1">M</span> Mensuelle
-                            <span class="badge bg-secondary ms-1 me-1">T</span> Trimestrielle
-                            <span class="badge bg-secondary ms-1 me-1">S</span> Semestrielle
-                            <span class="badge bg-secondary ms-1">A</span> Annuelle
-                        </div>
+                        <h6>Problèmes</h6>
+                        <div><span class="statut-resolu me-2">Résolu</span></div>
+                        <div><span class="statut-encours me-2">En cours</span></div>
+                        <div><span class="statut-nonresolu me-2">Non résolu</span></div>
                     </div>
                 </div>
 
-                <!-- Actions urgentes -->
-                <div class="teams-card border-danger">
-                    <div class="teams-card-header bg-danger text-white">
-                        <i class="fas fa-exclamation-triangle me-2"></i>Actions Requises
+                <!-- Historique récent -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-history me-2"></i>Historique récent
                     </div>
-                    <div class="teams-card-body" id="teams-actions-requises">
-                        <!-- Dynamic content -->
+                    <div class="card-body" style="max-height: 300px; overflow-y: auto;" id="historique-sidebar">
+                        <p class="text-muted text-center">Chargement...</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Colonne de droite - Contenu principal avec onglets -->
+            <!-- Contenu principal -->
             <div class="col-lg-9">
-                <!-- Tab: Indicateurs -->
-                <div id="teams-tab-indicators" class="teams-tab-content">
-                    <div class="teams-card">
-                        <div class="teams-card-header d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-table me-2"></i>Fiches Indicateurs</span>
-                            <div>
-                                <div class="input-group input-group-sm me-2 d-inline-flex w-auto">
-                                    <input type="text" class="form-control" placeholder="Rechercher..." id="teams-search-input">
-                                    <button class="btn btn-outline-secondary" type="button" onclick="teamsRechercher()">
-                                        <i class="fas fa-search"></i>
-                                    </button>
-                                </div>
-                                <button class="btn btn-teams btn-sm ms-2" onclick="teamsAjouterIndicateur()">
-                                    <i class="fas fa-plus me-1"></i>Ajouter
-                                </button>
-                            </div>
+                <!-- Tabs -->
+                <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#indicateurs"><i class="fas fa-chart-line me-2"></i>Indicateurs</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#problemes"><i class="fas fa-puzzle-piece me-2 text-warning"></i>Problem Solving</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#projets"><i class="fas fa-clipboard-list me-2 text-primary"></i>Suivi Projet</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pta"><i class="fas fa-tasks me-2 text-success"></i>PTA</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#points"><i class="fas fa-users me-2 text-danger"></i>Points Focaux</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#historique"><i class="fas fa-history me-2"></i>Historique</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#guide"><i class="fas fa-book me-2"></i>Guide</button></li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Indicateurs -->
+                    <div class="tab-pane fade show active" id="indicateurs">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5><i class="fas fa-chart-line me-2"></i>Indicateurs Stratégiques</h5>
+                            <button class="btn btn-sm btn-exporter" onclick="ajouterIndicateur()"><i class="fas fa-plus"></i> Nouvel indicateur</button>
                         </div>
-                        <div class="teams-card-body">
-                            <div class="mb-3">
-                                <span class="filter-pill active" onclick="teamsFiltrerStatut('all', this)">Tous</span>
-                                <span class="filter-pill" onclick="teamsFiltrerStatut('Vert', this)">Verts</span>
-                                <span class="filter-pill" onclick="teamsFiltrerStatut('Orange', this)">Oranges</span>
-                                <span class="filter-pill" onclick="teamsFiltrerStatut('Rouge', this)">Rouges</span>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table-teams">
-                                    <thead>
-                                        <tr>
-                                            <th>Indicateur</th>
-                                            <th>Axe</th>
-                                            <th>Valeur</th>
-                                            <th>Cible</th>
-                                            <th>%</th>
-                                            <th>Statut</th>
-                                            <th>Période</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="teams-indicators-body">
-                                        <!-- Rempli par JS -->
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center mt-3">
-                                <span id="teams-filter-info">Affichage de <strong>8</strong> indicateurs</span>
-                                <div>
-                                    <button class="btn btn-sm btn-teams-outline me-2" onclick="teamsExporterExcel()">
-                                        <i class="fas fa-file-excel me-1"></i>Excel
-                                    </button>
-                                    <button class="btn btn-sm btn-teams-outline" onclick="teamsExporterPDF()">
-                                        <i class="fas fa-file-pdf me-1"></i>PDF
-                                    </button>
-                                </div>
-                            </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-indicateurs">
+                                <thead>
+                                    <tr>
+                                        <th>Direction</th>
+                                        <th>Axe Stratégique</th>
+                                        <th>Objectif</th>
+                                        <th>Indicateur</th>
+                                        <th>Actions/Activités</th>
+                                        <th>Valeur</th>
+                                        <th>Cible</th>
+                                        <th>%</th>
+                                        <th>Statut</th>
+                                        <th>Méthode de calcul</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="indicators-body"></tbody>
+                            </table>
                         </div>
                     </div>
-                </div>
 
-                <!-- Tab: Historique -->
-                <div id="teams-tab-historique" class="teams-tab-content" style="display: none;">
-                    <div class="teams-card">
-                        <div class="teams-card-header">
-                            <i class="fas fa-history me-2"></i>Historique et Commentaires
+                    <!-- Problem Solving -->
+                    <div class="tab-pane fade" id="problemes">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5><i class="fas fa-puzzle-piece me-2"></i>Problem Solving</h5>
+                            <button class="btn btn-sm btn-exporter" onclick="ajouterProbleme()"><i class="fas fa-plus"></i> Nouveau problème</button>
                         </div>
-                        <div class="teams-card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <h6 class="mb-3">Évolution temporelle</h6>
-                                    <canvas id="teams-evolutionChart" height="200"></canvas>
-                                </div>
-                                <div class="col-md-6">
-                                    <h6 class="mb-3">Derniers commentaires</h6>
-                                    <div id="teams-comments-container" style="max-height: 250px; overflow-y: auto;">
-                                        <!-- Dynamic -->
-                                    </div>
-                                </div>
-                            </div>
-                            <hr>
-                            <h6 class="mt-4">Historique détaillé</h6>
-                            <div id="teams-historique-container">
-                                <!-- Dynamic -->
-                            </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-problemes">
+                                <thead><tr><th>N°</th><th>Dir.</th><th>Contrainte</th><th>Solution</th><th>Échéance</th><th>Resp.</th><th>Inc.</th><th>Montant</th><th>Statut</th><th>Actions</th></tr></thead>
+                                <tbody id="problemes-body"></tbody>
+                            </table>
                         </div>
                     </div>
-                </div>
 
-                <!-- Tab: Analyse -->
-                <div id="teams-tab-analyse" class="teams-tab-content" style="display: none;">
-                    <div class="teams-card">
-                        <div class="teams-card-header">
-                            <i class="fas fa-chart-bar me-2"></i>Analyse des indicateurs
+                    <!-- Suivi Projet - Version améliorée -->
+                    <div class="tab-pane fade" id="projets">
+                        <div class="d-flex justify-content-between mb-4">
+                            <h5><i class="fas fa-clipboard-list me-2"></i>Suivi des Projets</h5>
+                            <button class="btn btn-projet" onclick="ajouterProjet()">
+                                <i class="fas fa-plus me-2"></i>Nouveau projet
+                            </button>
                         </div>
-                        <div class="teams-card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <h6 class="mb-3">Répartition par statut</h6>
-                                    <canvas id="teams-statutChart" height="200"></canvas>
-                                </div>
-                                <div class="col-md-6">
-                                    <h6 class="mb-3">Performance par axe</h6>
-                                    <canvas id="teams-axeChart" height="200"></canvas>
-                                </div>
-                            </div>
-                            <hr>
-                            <h6 class="mt-4">Synthèse par axe stratégique</h6>
-                            <div class="row" id="teams-axe-summary">
-                                <!-- Dynamic -->
-                            </div>
+                        <div id="projets-container" class="projects-list"></div>
+                    </div>
+
+                    <!-- PTA -->
+                    <div class="tab-pane fade" id="pta">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5><i class="fas fa-tasks me-2"></i>PTA</h5>
+                            <button class="btn btn-sm btn-pta" onclick="ajouterActivitePTA()"><i class="fas fa-plus"></i> Nouvelle activité</button>
+                        </div>
+                        <select class="form-select mb-3 w-25" id="pta-direction-filter" onchange="filtrerPTA()"></select>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-pta">
+                                <thead><tr><th>Dir.</th><th>Réf.</th><th>Activité</th><th>Livrable</th><th>Budget</th><th>Resp.</th><th>Début</th><th>Fin</th><th>Avancement</th><th>Statut</th><th>Actions</th></tr></thead>
+                                <tbody id="pta-body"></tbody>
+                            </table>
                         </div>
                     </div>
-                </div>
 
-                <!-- Tab: Guide -->
-                <div id="teams-tab-guide" class="teams-tab-content" style="display: none;">
-                    <div class="teams-card">
-                        <div class="teams-card-header">
-                            <i class="fas fa-book me-2"></i>Guide d'utilisation
+                    <!-- Points Focaux -->
+                    <div class="tab-pane fade" id="points">
+                        <div class="d-flex justify-content-between mb-3">
+                            <h5><i class="fas fa-users me-2"></i>Points Focaux</h5>
+                            <button class="btn btn-sm btn-point" onclick="ajouterPointFocal()"><i class="fas fa-plus"></i> Nouveau point focal</button>
                         </div>
-                        <div class="teams-card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <h6>Comment utiliser ce tableau de bord</h6>
-                                    <ol class="mb-4">
-                                        <li class="mb-2"><strong>Ajouter un indicateur</strong> : Cliquez sur "Ajouter" dans l'onglet Indicateurs</li>
-                                        <li class="mb-2"><strong>Mettre à jour</strong> : Cliquez sur l'icône d'édition</li>
-                                        <li class="mb-2"><strong>Consulter l'historique</strong> : Onglet "Historique"</li>
-                                        <li class="mb-2"><strong>Filtrer</strong> : Utilisez les filtres de statut</li>
-                                    </ol>
-                                    <h6>Méthode de calcul des statuts</h6>
-                                    <table class="table table-sm">
-                                        <tr><th>% Atteinte</th><th>Statut</th></tr>
-                                        <tr><td>≥ 100%</td><td><span class="status-vert">Vert</span></td></tr>
-                                        <tr><td>≥ 80% et &lt; 100%</td><td><span class="status-orange">Orange</span></td></tr>
-                                        <tr><td>&lt; 80%</td><td><span class="status-rouge">Rouge</span></td></tr>
-                                    </table>
-                                </div>
-                                <div class="col-md-6">
-                                    <h6>Glossaire</h6>
-                                    <ul>
-                                        <li><strong>Axe stratégique</strong> : Domaine du plan stratégique</li>
-                                        <li><strong>Objectif</strong> : Résultat attendu</li>
-                                        <li><strong>Cible</strong> : Valeur à atteindre</li>
-                                        <li><strong>Seuil</strong> : Valeur d'alerte</li>
-                                    </ul>
-                                    <div class="mt-4 p-3 bg-teams-light border-teams">
-                                        <i class="fas fa-microsoft me-2 text-teams-purple"></i>
-                                        <strong>Intégration Microsoft Teams</strong>
-                                        <p class="small mt-2">Cette application est optimisée pour Teams et utilise Fluent UI.</p>
-                                    </div>
-                                </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-points">
+                                <thead><tr><th>N°</th><th>Direction</th><th>Point Focal</th><th>Contact</th><th>Actions</th></tr></thead>
+                                <tbody id="points-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Historique complet -->
+                    <div class="tab-pane fade" id="historique">
+                        <h5><i class="fas fa-history me-2"></i>Historique des modifications</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <select class="form-select" id="historique-filtre" onchange="chargerHistorique()">
+                                    <option value="all">Tous les modules</option>
+                                    <option value="indicateurs">Indicateurs</option>
+                                    <option value="problemes">Problem Solving</option>
+                                    <option value="projets">Projets</option>
+                                    <option value="pta">PTA</option>
+                                    <option value="points">Points Focaux</option>
+                                </select>
                             </div>
+                        </div>
+                        <div id="historique-complet"></div>
+                    </div>
+
+                    <!-- Guide complet -->
+                    <div class="tab-pane fade" id="guide">
+                        <h5><i class="fas fa-book me-2"></i>Guide d'utilisation</h5>
+                        
+                        <div class="guide-section">
+                            <h6><i class="fas fa-rocket me-2 text-primary"></i>Démarrage rapide</h6>
+                            <ol>
+                                <li><strong>Sélectionnez une direction</strong> en haut à gauche pour filtrer les données</li>
+                                <li><strong>Naviguez entre les onglets</strong> pour accéder aux différents modules</li>
+                                <li><strong>Ajoutez des données</strong> avec les boutons "+" dans chaque onglet</li>
+                                <li><strong>Utilisez les icônes</strong> ✏️ pour modifier et 🗑️ pour supprimer</li>
+                            </ol>
+                        </div>
+
+                        <div class="guide-section">
+                            <h6><i class="fas fa-keyboard me-2 text-warning"></i>Raccourcis clavier</h6>
+                            <div class="row">
+                                <div class="col-md-4"><span class="shortcut-key">Ctrl + N</span> Nouvel indicateur</div>
+                                <div class="col-md-4"><span class="shortcut-key">Ctrl + P</span> Nouveau problème</div>
+                                <div class="col-md-4"><span class="shortcut-key">Ctrl + J</span> Nouveau projet</div>
+                                <div class="col-md-4"><span class="shortcut-key">Ctrl + A</span> Nouvelle activité PTA</div>
+                                <div class="col-md-4"><span class="shortcut-key">Ctrl + F</span> Rechercher</div>
+                                <div class="col-md-4"><span class="shortcut-key">Ctrl + E</span> Exporter</div>
+                            </div>
+                        </div>
+
+                        <div class="guide-section">
+                            <h6><i class="fas fa-calculator me-2 text-success"></i>Méthodes de calcul</h6>
+                            <table class="table table-sm">
+                                <tr><th>Module</th><th>Règle</th></tr>
+                                <tr><td>Indicateurs</td><td>Vert ≥ 100%, Orange ≥ 80%, Rouge < 80%</td></tr>
+                                <tr><td>Problèmes</td><td>Statut manuel (Résolu/En cours/Non résolu)</td></tr>
+                                <tr><td>PTA</td><td>Statut basé sur avancement : 100% = Réalisé, >0% = En cours, 0% = Non lancé</td></tr>
+                                <tr><td>Projets</td><td>Avancement = moyenne des marchés</td></tr>
+                            </table>
+                        </div>
+
+                        <div class="guide-section">
+                            <h6><i class="fas fa-download me-2 text-info"></i>Exports</h6>
+                            <ul>
+                                <li><strong>PDF</strong> : Rapport complet avec graphiques</li>
+                                <li><strong>Excel</strong> : Tous les tableaux avec formules</li>
+                                <li><strong>CSV</strong> : Données brutes pour analyse</li>
+                                <li><strong>Export par module</strong> : Sélectionnez un module spécifique</li>
+                            </ul>
+                        </div>
+
+                        <div class="guide-section">
+                            <h6><i class="fas fa-history me-2 text-secondary"></i>Historique</h6>
+                            <p>Toutes les modifications sont automatiquement enregistrées dans l'historique avec :</p>
+                            <ul>
+                                <li>Date et heure de la modification</li>
+                                <li>Type d'opération (Ajout/Modification/Suppression)</li>
+                                <li>Module concerné</li>
+                                <li>Détails de la modification</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
@@ -645,512 +905,1509 @@
         </div>
     </div>
 
-    <!-- Modal pour ajouter/modifier un indicateur (style Teams) -->
-    <div class="modal fade modal-teams" id="teams-addIndicatorModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+    <!-- Modals -->
+    <!-- Modal Indicateur -->
+    <div class="modal fade" id="modal-indicateur" tabindex="-1">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="teams-modalTitle">Ajouter un indicateur</h5>
+                    <h5 class="modal-title" id="modal-indicateur-title">Ajouter un indicateur</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="teams-indicatorForm">
-                        <input type="hidden" id="teams-indicatorId">
+                    <form id="form-indicateur">
+                        <input type="hidden" id="indicateur-id">
+                        
+                        <!-- Direction et Axe -->
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Axe stratégique *</label>
-                                <select class="form-select" id="teams-axe" required>
-                                    <option value="">Choisir...</option>
-                                    <option value="Performance opérationnelle">Performance opérationnelle</option>
+                                <label>Direction <span class="text-danger">*</span></label>
+                                <select class="form-select" id="indicateur-direction" required>
+                                    <option value="">Sélectionner une direction</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Axe stratégique <span class="text-danger">*</span></label>
+                                <select class="form-select" id="indicateur-axe" required>
+                                    <option value="">Sélectionner un axe</option>
+                                    <option value="Performance">Performance</option>
                                     <option value="Satisfaction client">Satisfaction client</option>
                                     <option value="Maîtrise des coûts">Maîtrise des coûts</option>
-                                    <option value="Développement des compétences">Développement des compétences</option>
+                                    <option value="Développement">Développement</option>
                                     <option value="Innovation">Innovation</option>
-                                    <option value="Gestion des risques">Gestion des risques</option>
+                                    <option value="Qualité">Qualité</option>
+                                    <option value="Sécurité">Sécurité</option>
+                                    <option value="Ressources humaines">Ressources humaines</option>
                                 </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Objectif et Indicateur -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Objectif stratégique <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="indicateur-objectif" rows="2" required placeholder="Ex: Améliorer la satisfaction client..."></textarea>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Type *</label>
-                                <select class="form-select" id="teams-type" required>
-                                    <option value="">Choisir...</option>
-                                    <option value="Résultat / Performance">Résultat / Performance</option>
-                                    <option value="Satisfaction client">Satisfaction client</option>
-                                    <option value="Efficience / Coût">Efficience / Coût</option>
-                                </select>
+                                <label>Nom de l'indicateur <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="indicateur-nom" required placeholder="Ex: Taux de satisfaction client">
                             </div>
                         </div>
+                        
+                        <!-- Actions/Activités prioritaires -->
                         <div class="mb-3">
-                            <label class="form-label">Nom de l'indicateur *</label>
-                            <input type="text" class="form-control" id="teams-nom" required>
+                            <label>Actions / Activités prioritaires</label>
+                            <textarea class="form-control" id="indicateur-actions" rows="2" placeholder="Ex: Enquête trimestrielle, analyse des réclamations..."></textarea>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Objectif stratégique *</label>
-                            <textarea class="form-control" id="teams-objectif" rows="2" required></textarea>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label">Valeur référence</label>
-                                <input type="number" class="form-control" id="teams-valeurRef" step="0.01">
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label">Cible *</label>
-                                <input type="number" class="form-control" id="teams-cible" step="0.01" required>
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label">Seuil d'alerte</label>
-                                <input type="number" class="form-control" id="teams-seuil" step="0.01">
-                            </div>
-                            <div class="col-md-3 mb-3">
-                                <label class="form-label">Valeur actuelle *</label>
-                                <input type="number" class="form-control" id="teams-valeurActuelle" step="0.01" required>
-                            </div>
-                        </div>
+                        
+                        <!-- Valeur, Cible, Unité -->
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Unité *</label>
-                                <select class="form-select" id="teams-unite" required>
-                                    <option value="">Choisir</option>
+                                <label>Valeur actuelle <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="indicateur-valeur" step="0.01" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Cible <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="indicateur-cible" step="0.01" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Unité</label>
+                                <select class="form-select" id="indicateur-unite">
                                     <option value="%">%</option>
                                     <option value="Nombre">Nombre</option>
-                                    <option value="Jours">Jours</option>
                                     <option value="FCFA">FCFA</option>
+                                    <option value="Jours">Jours</option>
                                     <option value="Points">Points</option>
+                                    <option value="Taux">Taux</option>
                                 </select>
                             </div>
+                        </div>
+                        
+                        <!-- Méthode de calcul et Responsable -->
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label>Méthode de calcul</label>
+                                <textarea class="form-control" id="indicateur-methode" rows="2" placeholder="Ex: (Nombre de clients satisfaits / Total clients) * 100"></textarea>
+                            </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Périodicité *</label>
-                                <select class="form-select" id="teams-periodicite" required>
-                                    <option value="">Choisir</option>
+                                <label>Responsable</label>
+                                <input type="text" class="form-control" id="indicateur-responsable" placeholder="Nom du responsable">
+                            </div>
+                        </div>
+                        
+                        <!-- Périodicité et Source -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Périodicité</label>
+                                <select class="form-select" id="indicateur-periodicite">
                                     <option value="Mensuelle">Mensuelle</option>
+                                    <option value="Bimestrielle">Bimestrielle</option>
                                     <option value="Trimestrielle">Trimestrielle</option>
                                     <option value="Semestrielle">Semestrielle</option>
                                     <option value="Annuelle">Annuelle</option>
                                 </select>
                             </div>
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Responsable *</label>
-                                <input type="text" class="form-control" id="teams-responsable" required>
+                            <div class="col-md-6 mb-3">
+                                <label>Source des données</label>
+                                <input type="text" class="form-control" id="indicateur-source" placeholder="Ex: Rapport d'enquête, système d'information...">
                             </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Actions correctives</label>
-                            <textarea class="form-control" id="teams-actions" rows="2"></textarea>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Commentaire initial</label>
-                            <textarea class="form-control" id="teams-commentaire" rows="2"></textarea>
-                        </div>
+                        
+                        <small class="text-muted">Les champs marqués d'un <span class="text-danger">*</span> sont obligatoires</small>
                     </form>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                    <button type="button" class="btn btn-teams" onclick="teamsSauvegarderIndicateur()">Enregistrer</button>
+                    <button type="button" class="btn btn-exporter" onclick="sauvegarderIndicateur()">Enregistrer</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
+    <div class="modal fade" id="modal-probleme" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un problème</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-probleme">
+                        <input type="hidden" id="probleme-id">
+                        <div class="mb-3">
+                            <label>Direction</label>
+                            <select class="form-select" id="probleme-direction" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Contrainte / Point d'attention</label>
+                            <textarea class="form-control" id="probleme-contrainte" rows="2" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label>Solution proposée</label>
+                            <textarea class="form-control" id="probleme-solution" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Échéance</label>
+                                <input type="date" class="form-control" id="probleme-echeance">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Responsable</label>
+                                <input type="text" class="form-control" id="probleme-responsable">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label>Incidence financière?</label>
+                                <select class="form-select" id="probleme-incidence">
+                                    <option value="Non">Non</option>
+                                    <option value="Oui">Oui</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Montant</label>
+                                <input type="text" class="form-control" id="probleme-montant" placeholder="Ex: 5 000 000">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Statut</label>
+                                <select class="form-select" id="probleme-statut">
+                                    <option value="En cours">En cours</option>
+                                    <option value="Résolu">Résolu</option>
+                                    <option value="Non résolu">Non résolu</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-exporter" onclick="sauvegarderProbleme()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-projet" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un projet</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-projet">
+                        <input type="hidden" id="projet-id">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label>Titre du projet</label>
+                                <input type="text" class="form-control" id="projet-titre" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Direction</label>
+                                <select class="form-select" id="projet-direction" required></select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label>Phase</label>
+                                <input type="text" class="form-control" id="projet-phase" value="Exécution">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Durée prévue</label>
+                                <input type="text" class="form-control" id="projet-duree" placeholder="24 mois">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label>Zone</label>
+                                <input type="text" class="form-control" id="projet-zone">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Description</label>
+                            <textarea class="form-control" id="projet-description" rows="2"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Objectif global</label>
+                                <input type="text" class="form-control" id="projet-objectif">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Maîtrise d'ouvrage</label>
+                                <input type="text" class="form-control" id="projet-mo">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Date démarrage</label>
+                                <input type="date" class="form-control" id="projet-date-debut">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Date clôture</label>
+                                <input type="date" class="form-control" id="projet-date-fin">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Budget total (FCFA)</label>
+                                <input type="text" class="form-control" id="projet-budget">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Avancement global (%)</label>
+                                <input type="number" class="form-control" id="projet-avancement" min="0" max="100" value="0">
+                            </div>
+                        </div>
+                        
+                        <h6 class="mt-3">Marchés</h6>
+                        <div id="marches-container"></div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mb-3" onclick="ajouterMarche()">
+                            <i class="fas fa-plus"></i> Ajouter un marché
+                        </button>
+                        
+                        <h6 class="mt-3">Équipe projet</h6>
+                        <div id="equipe-container"></div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mb-3" onclick="ajouterMembre()">
+                            <i class="fas fa-plus"></i> Ajouter un membre
+                        </button>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-projet" onclick="sauvegarderProjet()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-pta" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter une activité PTA</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-pta">
+                        <input type="hidden" id="pta-id">
+                        <div class="mb-3">
+                            <label>Direction</label>
+                            <select class="form-select" id="pta-direction" required></select>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Référence</label>
+                                <input type="text" class="form-control" id="pta-ref" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Responsable</label>
+                                <input type="text" class="form-control" id="pta-responsable" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Activité</label>
+                            <input type="text" class="form-control" id="pta-activite" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Livrable</label>
+                            <input type="text" class="form-control" id="pta-livrable" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Budget</label>
+                                <input type="text" class="form-control" id="pta-montant" placeholder="1 500 000">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Avancement (%)</label>
+                                <input type="number" class="form-control" id="pta-avancement" min="0" max="100" value="0">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label>Date début</label>
+                                <input type="date" class="form-control" id="pta-debut" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label>Date fin</label>
+                                <input type="date" class="form-control" id="pta-fin" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label>Statut</label>
+                            <select class="form-select" id="pta-statut">
+                                <option value="Non lancé">Non lancé</option>
+                                <option value="En cours">En cours</option>
+                                <option value="Réalisé">Réalisé</option>
+                                <option value="Retard">Retard</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-pta" onclick="sauvegarderActivitePTA()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-point" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ajouter un point focal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-point">
+                        <input type="hidden" id="point-id">
+                        <div class="mb-3">
+                            <label>Direction</label>
+                            <select class="form-select" id="point-direction" required>
+                                <option value="">Sélectionner</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label>Nom complet</label>
+                            <input type="text" class="form-control" id="point-nom" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Email</label>
+                            <input type="email" class="form-control" id="point-email">
+                        </div>
+                        <div class="mb-3">
+                            <label>Téléphone</label>
+                            <input type="text" class="form-control" id="point-telephone">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-point" onclick="sauvegarderPointFocal()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
-
+    
     <script>
-        // Données des indicateurs (reprise de l'original)
-        let teamsIndicateurs = [
-            { id: 1, nom: "Taux de réalisation des activités planifiées", axe: "Performance opérationnelle", objectif: "Améliorer la productivité", type: "Résultat / Performance", definition: "Pourcentage des activités réalisées", valeurRef: 85, cible: 90, seuil: 80, valeurActuelle: 88, unite: "%", periodicite: "Mensuelle", responsable: "Chef de service", actions: "Réunion de suivi", pourcentageAtteinte: 97.78, statut: "Vert", historique: [{ periode: "Janvier 2024", valeur: 85, commentaire: "Démarrage conforme" }] },
-            { id: 2, nom: "Score de satisfaction client (NPS)", axe: "Satisfaction client", objectif: "Augmenter le niveau de satisfaction", type: "Satisfaction client", definition: "Net Promoter Score", valeurRef: 30, cible: 40, seuil: 20, valeurActuelle: 35, unite: "Points", periodicite: "Trimestrielle", responsable: "Service Qualité", actions: "Analyse des retours", pourcentageAtteinte: 87.5, statut: "Orange", historique: [{ periode: "T1 2024", valeur: 35, commentaire: "Progression" }] },
-            { id: 3, nom: "Taux de dépassement budgétaire", axe: "Maîtrise des coûts", objectif: "Respecter le budget", type: "Efficience / Coût", definition: "Écart entre dépenses et budget", valeurRef: 5, cible: 0, seuil: 10, valeurActuelle: 12, unite: "%", periodicite: "Mensuelle", responsable: "Contrôle de gestion", actions: "Revue des dépenses", pourcentageAtteinte: -140, statut: "Rouge", historique: [{ periode: "Février 2024", valeur: 12, commentaire: "Dépassement important" }] },
-            { id: 4, nom: "Taux de réalisation du plan de formation", axe: "Développement des compétences", objectif: "Former 100% des collaborateurs", type: "Développement / Formation", definition: "Pourcentage des heures de formation réalisées", valeurRef: 75, cible: 100, seuil: 60, valeurActuelle: 92, unite: "%", periodicite: "Trimestrielle", responsable: "Responsable formation", actions: "Programmer les formations restantes", pourcentageAtteinte: 92, statut: "Orange", historique: [] },
-            { id: 5, nom: "Taux d'absentéisme", axe: "Performance opérationnelle", objectif: "Réduire l'absentéisme à moins de 3%", type: "Résultat / Performance", definition: "Pourcentage de jours d'absence", valeurRef: 4.2, cible: 3, seuil: 5, valeurActuelle: 2.8, unite: "%", periodicite: "Mensuelle", responsable: "Responsable RH", actions: "Suivi individualisé", pourcentageAtteinte: 107, statut: "Vert", historique: [] },
-            { id: 6, nom: "Délai moyen de traitement des demandes", axe: "Satisfaction client", objectif: "Réduire le délai à moins de 48h", type: "Délai / Réactivité", definition: "Délai moyen", valeurRef: 72, cible: 48, seuil: 96, valeurActuelle: 52, unite: "Heures", periodicite: "Mensuelle", responsable: "Service client", actions: "Optimisation", pourcentageAtteinte: 92, statut: "Orange", historique: [] },
-            { id: 7, nom: "Taux de conformité aux procédures", axe: "Gestion des risques", objectif: "Atteindre 95% de conformité", type: "Qualité / Conformité", definition: "Pourcentage de conformité", valeurRef: 88, cible: 95, seuil: 80, valeurActuelle: 96, unite: "%", periodicite: "Trimestrielle", responsable: "Qualité", actions: "Formation continue", pourcentageAtteinte: 101, statut: "Vert", historique: [] },
-            { id: 8, nom: "Nombre d'idées d'amélioration proposées", axe: "Innovation", objectif: "Collecter 50 idées par an", type: "Activité / Production", definition: "Nombre d'idées", valeurRef: 35, cible: 50, seuil: 20, valeurActuelle: 42, unite: "Nombre", periodicite: "Semestrielle", responsable: "Responsable innovation", actions: "Campagne", pourcentageAtteinte: 84, statut: "Vert", historique: [] }
+        // ========== DONNÉES ==========
+        let historique = [];
+        let nextId = 1000;
+
+        // Points Focaux (base)
+        let pointsFocaux = [
+            { id: 1, direction: "DGE", nom: "Mame Awa Florence DIOUF", email: "", telephone: "" },
+            { id: 2, direction: "DCC", nom: "Oumar NIANG", email: "", telephone: "" },
+            { id: 3, direction: "DCG", nom: "Boubacar Cyprien BATHE", email: "", telephone: "" },
+            { id: 4, direction: "DQSE", nom: "Sokhna SENE", email: "", telephone: "" },
+            { id: 5, direction: "DAZE", nom: "Bintou DIAGNE", email: "", telephone: "" },
+            { id: 6, direction: "DMCC", nom: "Oumou BALDE", email: "", telephone: "" },
+            { id: 7, direction: "DPIP", nom: "Mamadou DIONE", email: "", telephone: "" },
+            { id: 8, direction: "DIPE", nom: "Henriette DIA", email: "", telephone: "" },
+            { id: 9, direction: "SGL", nom: "Karamba TAMBA", email: "", telephone: "" },
+            { id: 10, direction: "DPM", nom: "Fatou NDIAYE", email: "", telephone: "" },
+            { id: 11, direction: "DSID", nom: "Aby Kamara", email: "", telephone: "" },
+            { id: 12, direction: "DFC", nom: "Adja Ramatoulaye DIOP", email: "", telephone: "" },
+            { id: 13, direction: "DGTx", nom: "Marie Louise DIAM", email: "", telephone: "" },
+            { id: 14, direction: "PIS", nom: "Adja Aicha GUEYE", email: "", telephone: "" },
+            { id: 15, direction: "PDTSL", nom: "Zoe KONE", email: "", telephone: "" },
+            { id: 16, direction: "Audit Interne", nom: "El Hadji Malick DIOP", email: "", telephone: "" },
+            { id: 17, direction: "DSES", nom: "Mohamet Lamine NDIAYE", email: "", telephone: "" },
+            { id: 18, direction: "DCH", nom: "Aminata DIAKHATE", email: "", telephone: "" },
+            { id: 19, direction: "Juridique", nom: "Pape Diallo DIAW", email: "", telephone: "" },
+            { id: 20, direction: "Archive", nom: "Moussa DIALLO", email: "", telephone: "" },
+            { id: 21, direction: "DGU PLI", nom: "Jane DIOUF", email: "", telephone: "" }
+        ];
+
+        // Indicateurs
+        let indicateurs = [
+            { 
+                id: 101, 
+                direction: "DGE", 
+                axe: "Performance",
+                objectif: "Améliorer l'efficacité opérationnelle",
+                nom: "Taux de réalisation des activités",
+                actions: "Planification trimestrielle, suivi mensuel",
+                valeur: 88, 
+                cible: 90, 
+                unite: "%", 
+                methode: "(Nombre d'activités réalisées / Total activités planifiées) × 100",
+                responsable: "Mame Awa Florence DIOUF",
+                source: "Rapports d'activités",
+                periodicite: "Mensuelle",
+                pourcentage: 97.78, 
+                statut: "Vert"
+            },
+            { 
+                id: 102, 
+                direction: "DCC", 
+                axe: "Satisfaction client",
+                objectif: "Atteindre 40 points de satisfaction client",
+                nom: "Score satisfaction client",
+                actions: "Enquêtes trimestrielles, analyse des réclamations",
+                valeur: 35, 
+                cible: 40, 
+                unite: "Points", 
+                methode: "Moyenne des scores d'enquête sur une échelle de 0 à 40",
+                responsable: "Oumar NIANG",
+                source: "Enquêtes satisfaction",
+                periodicite: "Trimestrielle",
+                pourcentage: 87.5, 
+                statut: "Orange" 
+            },
+            { 
+                id: 103, 
+                direction: "DFC", 
+                axe: "Maîtrise des coûts",
+                objectif: "Maintenir les dépenses dans le budget alloué",
+                nom: "Taux dépassement budgétaire",
+                actions: "Contrôle budgétaire mensuel, optimisation des coûts",
+                valeur: 12, 
+                cible: 0, 
+                unite: "%", 
+                methode: "(Dépenses réelles - Budget prévu) / Budget prévu × 100",
+                responsable: "Adja Ramatoulaye DIOP",
+                source: "Suivi budgétaire",
+                periodicite: "Mensuelle",
+                pourcentage: -140, 
+                statut: "Rouge" 
+            }
+        ];
+
+        // Problèmes
+        let problemes = [
+            { id: 201, direction: "DGTx", contrainte: "Retard dans la livraison des équipements", solution: "Négociation avec fournisseur alternatif", echeance: "2025-03-15", responsable: "Marie Louise DIAM", incidence: "Oui", montant: "15 000 000", statut: "En cours" },
+            { id: 202, direction: "DFC", contrainte: "Dépassement budget formation", solution: "Redéploiement budget communication", echeance: "2025-02-28", responsable: "Adja Ramatoulaye DIOP", incidence: "Oui", montant: "5 200 000", statut: "Non résolu" }
+        ];
+
+        // Projets - Ajout de données supplémentaires pour tester
+        let projets = [
+            { 
+                id: 301, 
+                titre: "Projet TER PHASE 2 - Amélioration de la mobilité urbaine dans la région de Dakar", 
+                direction: "DGTx",
+                phase: "Exécution", 
+                duree: "24 mois", 
+                zone: "Dakar - Thiès",
+                description: "Amélioration de la mobilité urbaine avec construction de nouvelles lignes et modernisation des infrastructures existantes",
+                objectif: "Améliorer la mobilité urbaine et réduire les temps de trajet",
+                maitriseOuvrage: "Ministère des Infrastructures",
+                dateDebut: "2024-01-01",
+                dateFin: "2025-12-31",
+                budget: "36 700 000 000",
+                avancement: 32,
+                marches: [
+                    { id: 1, marche: "Lot 1 - Génie civil et terrassement", titulaire: "ECC S.A.", montant: "25 000 000 000", bailleur: "BAD", type: "Prêt" },
+                    { id: 2, marche: "Lot 2 - Signalisation ferroviaire et systèmes de sécurité", titulaire: "COGEFI", montant: "8 500 000 000", bailleur: "BEI", type: "Prêt" },
+                    { id: 3, marche: "Lot 3 - Équipements roulants et maintenance", titulaire: "ALSTOM", montant: "3 200 000 000", bailleur: "AFD", type: "Don" }
+                ],
+                equipe: [
+                    { id: 1, poste: "Chef de projet", nom: "Marie Louise", prenom: "DIAM" },
+                    { id: 2, poste: "Ingénieur génie civil", nom: "Aminata", prenom: "FALL" },
+                    { id: 3, poste: "Responsable financier", nom: "Oumar", prenom: "SOW" },
+                    { id: 4, poste: "Coordinateur technique", nom: "Mamadou", prenom: "DIOP" }
+                ]
+            }
+        ];
+
+        // PTA
+        let activitesPTA = [
+            { id: 401, direction: "DQSE", ref: "1.1", activite: "Mise à jour manuel qualité", livrable: "Manuel qualité V2", montant: "-", responsable: "Sokhna SENE", debut: "2025-01-10", fin: "2025-02-15", avancement: 100, statut: "Réalisé" },
+            { id: 402, direction: "DQSE", ref: "1.2", activite: "Audit interne processus", livrable: "Rapport d'audit", montant: "1 200 000", responsable: "Sokhna SENE", debut: "2025-02-01", fin: "2025-03-20", avancement: 65, statut: "En cours" }
         ];
 
         // Variables globales
-        let teamsCurrentFilter = 'all';
-        let teamsCharts = {};
-        let teamsCurrentDirection = "Direction Générale";
-        let teamsActiveTab = 'indicators';
-        
-        const teamsMissionsParDirection = {
-            "Direction Générale": ["Développement stratégique", "Performance opérationnelle", "Gestion des risques", "Développement des compétences"],
-            "Direction Financière": ["Contrôle budgétaire", "Optimisation des coûts", "Gestion de trésorerie", "Reporting financier"],
-            "Direction RH": ["Gestion des talents", "Développement des compétences", "Climat social", "Politique de rémunération"],
-            "Direction Commerciale": ["Développement du CA", "Satisfaction client", "Fidélisation", "Expansion marché"],
-            "Direction Technique": ["Innovation technologique", "Qualité des produits", "Efficacité industrielle", "Maintenance"],
-            "Direction Opérations": ["Optimisation des processus", "Gestion supply chain", "Qualité opérationnelle", "Sécurité"]
-        };
+        let currentDirectionFilter = 'Toutes les directions';
+        let currentPTAFilter = 'Toutes';
 
-        // Initialisation
+        // ========== INITIALISATION ==========
         document.addEventListener('DOMContentLoaded', function() {
-            const now = new Date();
-            document.getElementById('teams-current-year').textContent = now.getFullYear();
-            document.getElementById('teams-periode-courante').textContent = now.getFullYear();
-            document.getElementById('teams-update-date').textContent = now.toLocaleDateString('fr-FR');
-            
-            teamsChargerIndicateurs();
-            teamsInitialiserGraphiques();
-            teamsChargerCommentairesRecents();
-            teamsChargerHistorique();
-            teamsChargerResumeAxe();
-            teamsChargerActionsRequises();
-            
-            document.getElementById('teams-search-input').addEventListener('input', function(e) {
-                teamsFiltrerRecherche(e.target.value);
-            });
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            chargerDirections();
+            chargerIndicateurs();
+            chargerProblemes();
+            chargerProjets();
+            chargerPTA();
+            chargerPointsFocaux();
+            chargerHistorique();
+            ajouterHistorique("Système", "Initialisation", "Application démarrée");
         });
 
-        // Gestion des onglets
-        function teamsChangerOnglet(tab, element) {
-            document.querySelectorAll('.teams-nav .nav-link').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
+        // ========== DIRECTIONS ==========
+        function chargerDirections() {
+            const directions = [...new Set(pointsFocaux.map(p => p.direction))].sort();
+            const selects = ['indicateur-direction', 'probleme-direction', 'projet-direction', 'pta-direction', 'point-direction'];
             
-            document.querySelectorAll('.teams-tab-content').forEach(el => el.style.display = 'none');
-            document.getElementById(`teams-tab-${tab}`).style.display = 'block';
-            teamsActiveTab = tab;
+            selects.forEach(id => {
+                const select = document.getElementById(id);
+                if (select) {
+                    select.innerHTML = '<option value="">Sélectionner</option>';
+                    directions.forEach(dir => {
+                        select.innerHTML += `<option value="${dir}">${dir}</option>`;
+                    });
+                }
+            });
+
+            // Menu de filtrage
+            const menu = document.getElementById('direction-menu');
+            menu.innerHTML = '<li><a class="dropdown-item" href="#" onclick="changerFiltreDirection(\'Toutes les directions\')">Toutes les directions</a></li><li><hr class="dropdown-divider"></li>';
+            directions.forEach(dir => {
+                menu.innerHTML += `<li><a class="dropdown-item" href="#" onclick="changerFiltreDirection('${dir}')">${dir}</a></li>`;
+            });
+
+            // Filtre PTA
+            const ptaFilter = document.getElementById('pta-direction-filter');
+            ptaFilter.innerHTML = '<option value="Toutes">Toutes les directions</option>';
+            directions.forEach(dir => {
+                ptaFilter.innerHTML += `<option value="${dir}">${dir}</option>`;
+            });
         }
 
-        // Chargement des indicateurs
-        function teamsChargerIndicateurs() {
-            const tbody = document.getElementById('teams-indicators-body');
+        function changerFiltreDirection(direction) {
+            currentDirectionFilter = direction;
+            document.getElementById('current-direction').textContent = direction;
+            document.getElementById('direction-indicator-text').textContent = direction;
+            chargerIndicateurs();
+            chargerProblemes();
+        }
+
+        // ========== INDICATEURS ==========
+        function chargerIndicateurs() {
+            const tbody = document.getElementById('indicators-body');
             tbody.innerHTML = '';
             
-            let totalVerts = 0, totalOranges = 0, totalRouges = 0, totalPourcentage = 0;
+            let filtres = indicateurs;
+            if (currentDirectionFilter !== 'Toutes les directions') {
+                filtres = filtres.filter(i => i.direction === currentDirectionFilter);
+            }
             
-            teamsIndicateurs.forEach(ind => {
-                if (!ind.statut) ind.statut = ind.pourcentageAtteinte >= 100 ? 'Vert' : ind.pourcentageAtteinte >= 80 ? 'Orange' : 'Rouge';
-                
-                if (ind.statut === 'Vert') totalVerts++;
-                else if (ind.statut === 'Orange') totalOranges++;
-                else if (ind.statut === 'Rouge') totalRouges++;
-                
-                totalPourcentage += ind.pourcentageAtteinte || 0;
-                
+            filtres.forEach(ind => {
                 const row = document.createElement('tr');
-                row.setAttribute('data-id', ind.id);
-                row.setAttribute('data-statut', ind.statut);
+                const statutClass = `statut-${ind.statut.toLowerCase()}`;
                 
-                const periodiciteIcon = {
-                    'Mensuelle': '<span class="badge bg-secondary">M</span>',
-                    'Trimestrielle': '<span class="badge bg-secondary">T</span>',
-                    'Semestrielle': '<span class="badge bg-secondary">S</span>',
-                    'Annuelle': '<span class="badge bg-secondary">A</span>'
-                }[ind.periodicite] || '';
+                // Tronquer les textes longs pour l'affichage
+                const objectifCourt = ind.objectif ? (ind.objectif.length > 30 ? ind.objectif.substring(0, 30) + '...' : ind.objectif) : '-';
+                const actionsCourt = ind.actions ? (ind.actions.length > 25 ? ind.actions.substring(0, 25) + '...' : ind.actions) : '-';
+                const methodeCourt = ind.methode ? (ind.methode.length > 30 ? ind.methode.substring(0, 30) + '...' : ind.methode) : '-';
                 
                 row.innerHTML = `
-                    <td><strong>${ind.nom}</strong><br><small class="text-muted">${ind.type}</small></td>
-                    <td><span class="badge-axe-teams">${ind.axe}</span></td>
-                    <td><strong>${ind.valeurActuelle}</strong> ${ind.unite}</td>
+                    <td><span class="badge-direction">${ind.direction}</span></td>
+                    <td><span class="badge-axe">${ind.axe}</span></td>
+                    <td><span title="${ind.objectif || ''}">${objectifCourt}</span></td>
+                    <td><strong>${ind.nom}</strong><br><small class="text-muted">${ind.responsable || ''}</small></td>
+                    <td><span title="${ind.actions || ''}">${actionsCourt}</span></td>
+                    <td>${ind.valeur} ${ind.unite}</td>
                     <td>${ind.cible} ${ind.unite}</td>
-                    <td>${ind.pourcentageAtteinte.toFixed(1)}%</td>
-                    <td><span class="status-${ind.statut.toLowerCase()}">${ind.statut}</span></td>
-                    <td>${periodiciteIcon} ${ind.periodicite}</td>
+                    <td>${ind.pourcentage?.toFixed(1)}%</td>
+                    <td><span class="${statutClass}">${ind.statut}</span></td>
+                    <td><span class="methode-calcul" title="${ind.methode || ''}">${methodeCourt}</span></td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary me-1" onclick="teamsEditerIndicateur(${ind.id})"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-sm btn-outline-info me-1" onclick="teamsVoirDetails(${ind.id})"><i class="fas fa-eye"></i></button>
-                        <button class="btn btn-sm btn-outline-danger" onclick="teamsSupprimerIndicateur(${ind.id})"><i class="fas fa-trash"></i></button>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editerIndicateur(${ind.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="supprimerIndicateur(${ind.id})"><i class="fas fa-trash"></i></button>
                     </td>
                 `;
                 tbody.appendChild(row);
             });
             
-            document.getElementById('teams-kpi-total').textContent = teamsIndicateurs.length;
-            document.getElementById('teams-kpi-verts').textContent = totalVerts;
-            document.getElementById('teams-kpi-oranges').textContent = totalOranges;
-            document.getElementById('teams-kpi-rouges').textContent = totalRouges;
-            
-            const tauxGlobal = teamsIndicateurs.length ? (teamsIndicateurs.reduce((s, i) => s + Math.max(i.pourcentageAtteinte, 0), 0) / teamsIndicateurs.length).toFixed(1) : 0;
-            document.getElementById('teams-taux-global').textContent = tauxGlobal + '%';
-            document.getElementById('teams-progress-bar').style.width = Math.min(tauxGlobal, 100) + '%';
-            
-            document.getElementById('teams-filter-info').innerHTML = `Affichage de <strong>${teamsIndicateurs.length}</strong> indicateurs`;
-            
-            teamsMettreAJourGraphiques();
+            document.getElementById('kpi-indicateurs').textContent = indicateurs.length;
         }
 
-        // Calcul statut
-        function teamsCalculerStatut(pourcentage) {
-            if (pourcentage >= 100) return 'Vert';
-            if (pourcentage >= 80) return 'Orange';
-            return 'Rouge';
+        function ajouterIndicateur() {
+            document.getElementById('modal-indicateur-title').textContent = 'Ajouter un indicateur';
+            document.getElementById('form-indicateur').reset();
+            document.getElementById('indicateur-id').value = '';
+            if (currentDirectionFilter !== 'Toutes les directions') {
+                document.getElementById('indicateur-direction').value = currentDirectionFilter;
+            }
+            new bootstrap.Modal(document.getElementById('modal-indicateur')).show();
         }
 
-        // Filtres
-        function teamsFiltrerStatut(statut, element) {
-            document.querySelectorAll('.filter-pill').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
-            teamsCurrentFilter = statut;
-            
-            const rows = document.querySelectorAll('#teams-indicators-body tr');
-            let visible = 0;
-            rows.forEach(row => {
-                if (statut === 'all' || row.getAttribute('data-statut') === statut) {
-                    row.style.display = '';
-                    visible++;
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-            document.getElementById('teams-filter-info').innerHTML = `Affichage de <strong>${visible}</strong> indicateurs`;
-        }
-
-        function teamsFiltrerRecherche(term) {
-            const rows = document.querySelectorAll('#teams-indicators-body tr');
-            let visible = 0;
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                if (text.includes(term.toLowerCase()) && (teamsCurrentFilter === 'all' || row.getAttribute('data-statut') === teamsCurrentFilter)) {
-                    row.style.display = '';
-                    visible++;
-                } else {
-                    row.style.display = 'none';
-                }
-            });
-            document.getElementById('teams-filter-info').innerHTML = `Affichage de <strong>${visible}</strong> indicateurs`;
-        }
-
-        function teamsRechercher() {
-            teamsFiltrerRecherche(document.getElementById('teams-search-input').value);
-        }
-
-        // Ajouter / Éditer
-        function teamsAjouterIndicateur() {
-            document.getElementById('teams-modalTitle').textContent = 'Ajouter un indicateur';
-            document.getElementById('teams-indicatorForm').reset();
-            document.getElementById('teams-indicatorId').value = '';
-            new bootstrap.Modal(document.getElementById('teams-addIndicatorModal')).show();
-        }
-
-        function teamsEditerIndicateur(id) {
-            const ind = teamsIndicateurs.find(i => i.id === id);
+        function editerIndicateur(id) {
+            const ind = indicateurs.find(i => i.id === id);
             if (!ind) return;
             
-            document.getElementById('teams-modalTitle').textContent = 'Modifier l\'indicateur';
-            document.getElementById('teams-indicatorId').value = ind.id;
-            document.getElementById('teams-nom').value = ind.nom;
-            document.getElementById('teams-axe').value = ind.axe;
-            document.getElementById('teams-type').value = ind.type;
-            document.getElementById('teams-objectif').value = ind.objectif;
-            document.getElementById('teams-valeurRef').value = ind.valeurRef || '';
-            document.getElementById('teams-cible').value = ind.cible;
-            document.getElementById('teams-seuil').value = ind.seuil || '';
-            document.getElementById('teams-valeurActuelle').value = ind.valeurActuelle;
-            document.getElementById('teams-unite').value = ind.unite;
-            document.getElementById('teams-periodicite').value = ind.periodicite;
-            document.getElementById('teams-responsable').value = ind.responsable || '';
-            document.getElementById('teams-actions').value = ind.actions || '';
+            document.getElementById('modal-indicateur-title').textContent = 'Modifier un indicateur';
+            document.getElementById('indicateur-id').value = ind.id;
+            document.getElementById('indicateur-direction').value = ind.direction;
+            document.getElementById('indicateur-axe').value = ind.axe;
+            document.getElementById('indicateur-objectif').value = ind.objectif || '';
+            document.getElementById('indicateur-nom').value = ind.nom;
+            document.getElementById('indicateur-actions').value = ind.actions || '';
+            document.getElementById('indicateur-valeur').value = ind.valeur;
+            document.getElementById('indicateur-cible').value = ind.cible;
+            document.getElementById('indicateur-unite').value = ind.unite;
+            document.getElementById('indicateur-methode').value = ind.methode || '';
+            document.getElementById('indicateur-responsable').value = ind.responsable || '';
+            document.getElementById('indicateur-periodicite').value = ind.periodicite || 'Mensuelle';
+            document.getElementById('indicateur-source').value = ind.source || '';
             
-            new bootstrap.Modal(document.getElementById('teams-addIndicatorModal')).show();
+            new bootstrap.Modal(document.getElementById('modal-indicateur')).show();
         }
 
-        function teamsSauvegarderIndicateur() {
-            const form = document.getElementById('teams-indicatorForm');
-            if (!form.checkValidity()) {
-                form.reportValidity();
+        function sauvegarderIndicateur() {
+            const id = document.getElementById('indicateur-id').value;
+            const direction = document.getElementById('indicateur-direction').value;
+            const axe = document.getElementById('indicateur-axe').value;
+            const objectif = document.getElementById('indicateur-objectif').value;
+            const nom = document.getElementById('indicateur-nom').value;
+            const valeur = parseFloat(document.getElementById('indicateur-valeur').value);
+            const cible = parseFloat(document.getElementById('indicateur-cible').value);
+            
+            if (!direction || !axe || !objectif || !nom || isNaN(valeur) || isNaN(cible)) {
+                alert('Veuillez remplir tous les champs obligatoires');
                 return;
             }
             
-            const id = document.getElementById('teams-indicatorId').value;
-            const nouveau = {
-                id: id ? parseInt(id) : Date.now(),
-                nom: document.getElementById('teams-nom').value,
-                axe: document.getElementById('teams-axe').value,
-                type: document.getElementById('teams-type').value,
-                objectif: document.getElementById('teams-objectif').value,
-                valeurRef: parseFloat(document.getElementById('teams-valeurRef').value) || null,
-                cible: parseFloat(document.getElementById('teams-cible').value),
-                seuil: parseFloat(document.getElementById('teams-seuil').value) || null,
-                valeurActuelle: parseFloat(document.getElementById('teams-valeurActuelle').value),
-                unite: document.getElementById('teams-unite').value,
-                periodicite: document.getElementById('teams-periodicite').value,
-                responsable: document.getElementById('teams-responsable').value,
-                actions: document.getElementById('teams-actions').value,
-                historique: []
+            const pourcentage = (valeur / cible) * 100;
+            let statut = pourcentage >= 100 ? 'Vert' : pourcentage >= 80 ? 'Orange' : 'Rouge';
+            
+            const indicateur = {
+                id: id ? parseInt(id) : nextId++,
+                direction: direction,
+                axe: axe,
+                objectif: objectif,
+                nom: nom,
+                actions: document.getElementById('indicateur-actions').value,
+                valeur: valeur,
+                cible: cible,
+                unite: document.getElementById('indicateur-unite').value,
+                methode: document.getElementById('indicateur-methode').value,
+                responsable: document.getElementById('indicateur-responsable').value,
+                periodicite: document.getElementById('indicateur-periodicite').value,
+                source: document.getElementById('indicateur-source').value,
+                pourcentage: pourcentage,
+                statut: statut
             };
             
-            nouveau.pourcentageAtteinte = (nouveau.valeurActuelle / nouveau.cible) * 100;
-            nouveau.statut = teamsCalculerStatut(nouveau.pourcentageAtteinte);
-            
             if (id) {
-                const index = teamsIndicateurs.findIndex(i => i.id === parseInt(id));
-                if (index !== -1) {
-                    nouveau.historique = teamsIndicateurs[index].historique || [];
-                    teamsIndicateurs[index] = nouveau;
-                }
+                const index = indicateurs.findIndex(i => i.id === parseInt(id));
+                if (index !== -1) indicateurs[index] = indicateur;
+                ajouterHistorique("Indicateurs", "Modification", `Indicateur "${nom}" modifié`);
             } else {
-                teamsIndicateurs.push(nouveau);
+                indicateurs.push(indicateur);
+                ajouterHistorique("Indicateurs", "Ajout", `Nouvel indicateur "${nom}" créé`);
             }
             
-            bootstrap.Modal.getInstance(document.getElementById('teams-addIndicatorModal')).hide();
-            teamsChargerIndicateurs();
-            teamsChargerCommentairesRecents();
-            teamsChargerActionsRequises();
-            alert('Indicateur enregistré !');
+            bootstrap.Modal.getInstance(document.getElementById('modal-indicateur')).hide();
+            chargerIndicateurs();
         }
 
-        function teamsSupprimerIndicateur(id) {
+        function supprimerIndicateur(id) {
             if (confirm('Supprimer cet indicateur ?')) {
-                teamsIndicateurs = teamsIndicateurs.filter(i => i.id !== id);
-                teamsChargerIndicateurs();
-                teamsChargerActionsRequises();
+                const ind = indicateurs.find(i => i.id === id);
+                indicateurs = indicateurs.filter(i => i.id !== id);
+                ajouterHistorique("Indicateurs", "Suppression", `Indicateur "${ind?.nom}" supprimé`);
+                chargerIndicateurs();
             }
         }
 
-        function teamsVoirDetails(id) {
-            const ind = teamsIndicateurs.find(i => i.id === id);
-            if (ind) {
-                alert(`Détails: ${ind.nom}\nAxe: ${ind.axe}\nValeur: ${ind.valeurActuelle} ${ind.unite}\nCible: ${ind.cible} ${ind.unite}\n% Atteinte: ${ind.pourcentageAtteinte.toFixed(1)}%\nStatut: ${ind.statut}\nResponsable: ${ind.responsable}\nActions: ${ind.actions || 'Aucune'}`);
+        // ========== PROBLÈMES ==========
+        function chargerProblemes() {
+            const tbody = document.getElementById('problemes-body');
+            tbody.innerHTML = '';
+            
+            let filtres = problemes;
+            if (currentDirectionFilter !== 'Toutes les directions') {
+                filtres = filtres.filter(p => p.direction === currentDirectionFilter);
             }
-        }
-
-        // Graphiques
-        function teamsInitialiserGraphiques() {
-            const ctxStatut = document.getElementById('teams-statutChart').getContext('2d');
-            teamsCharts.statut = new Chart(ctxStatut, {
-                type: 'doughnut',
-                data: { labels: ['Vert', 'Orange', 'Rouge'], datasets: [{ data: [5,2,1], backgroundColor: ['#13A10E', '#F7630C', '#D13438'] }] }
+            
+            filtres.forEach((p, index) => {
+                const row = document.createElement('tr');
+                const statutClass = p.statut === 'Résolu' ? 'statut-resolu' : p.statut === 'En cours' ? 'statut-encours' : 'statut-nonresolu';
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><span class="badge-direction">${p.direction}</span></td>
+                    <td>${p.contrainte}</td>
+                    <td>${p.solution || '-'}</td>
+                    <td>${p.echeance || '-'}</td>
+                    <td>${p.responsable || '-'}</td>
+                    <td>${p.incidence || 'Non'}</td>
+                    <td>${p.montant || '-'}</td>
+                    <td><span class="${statutClass}">${p.statut}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editerProbleme(${p.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="supprimerProbleme(${p.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
             });
             
-            const ctxAxe = document.getElementById('teams-axeChart').getContext('2d');
-            teamsCharts.axe = new Chart(ctxAxe, {
-                type: 'bar',
-                data: { labels: ['Perf', 'Sat', 'Coûts', 'Comp', 'Innov', 'Risq'], datasets: [{ label: 'Taux atteinte', data: [102,90,92,92,84,101], backgroundColor: '#6264A7' }] }
-            });
+            document.getElementById('kpi-problemes').textContent = problemes.length;
+        }
+
+        function ajouterProbleme() {
+            document.getElementById('form-probleme').reset();
+            document.getElementById('probleme-id').value = '';
+            if (currentDirectionFilter !== 'Toutes les directions') {
+                document.getElementById('probleme-direction').value = currentDirectionFilter;
+            }
+            document.getElementById('probleme-statut').value = 'En cours';
+            new bootstrap.Modal(document.getElementById('modal-probleme')).show();
+        }
+
+        function editerProbleme(id) {
+            const p = problemes.find(p => p.id === id);
+            if (!p) return;
             
-            const ctxEvol = document.getElementById('teams-evolutionChart').getContext('2d');
-            teamsCharts.evolution = new Chart(ctxEvol, {
-                type: 'line',
-                data: { labels: ['Nov', 'Déc', 'Jan', 'Fév', 'Mar'], datasets: [
-                    { label: 'Performance', data: [82,85,88,90,92], borderColor: '#13A10E', fill: false },
-                    { label: 'Satisfaction', data: [28,30,32,35,37], borderColor: '#F7630C', fill: false },
-                    { label: 'Coûts', data: [3,5,8,10,12], borderColor: '#D13438', fill: false }
-                ]}
-            });
+            document.getElementById('probleme-id').value = p.id;
+            document.getElementById('probleme-direction').value = p.direction;
+            document.getElementById('probleme-contrainte').value = p.contrainte;
+            document.getElementById('probleme-solution').value = p.solution || '';
+            document.getElementById('probleme-echeance').value = p.echeance || '';
+            document.getElementById('probleme-responsable').value = p.responsable || '';
+            document.getElementById('probleme-incidence').value = p.incidence || 'Non';
+            document.getElementById('probleme-montant').value = p.montant || '';
+            document.getElementById('probleme-statut').value = p.statut;
+            
+            new bootstrap.Modal(document.getElementById('modal-probleme')).show();
         }
 
-        function teamsMettreAJourGraphiques() {
-            if (!teamsCharts.statut) return;
-            const verts = teamsIndicateurs.filter(i => i.statut === 'Vert').length;
-            const oranges = teamsIndicateurs.filter(i => i.statut === 'Orange').length;
-            const rouges = teamsIndicateurs.filter(i => i.statut === 'Rouge').length;
-            teamsCharts.statut.data.datasets[0].data = [verts, oranges, rouges];
-            teamsCharts.statut.update();
-        }
-
-        // Commentaires
-        function teamsChargerCommentairesRecents() {
-            const container = document.getElementById('teams-comments-container');
-            container.innerHTML = '';
-            const commentaires = [];
-            teamsIndicateurs.forEach(ind => {
-                if (ind.historique) ind.historique.forEach(h => {
-                    commentaires.push({ indicateur: ind.nom, ...h });
-                });
-            });
-            commentaires.slice(0, 5).forEach(c => {
-                container.innerHTML += `<div class="historique-item p-2 mb-2 bg-light"><strong>${c.indicateur}</strong><br><small>${c.periode}: ${c.commentaire}</small></div>`;
-            });
-        }
-
-        function teamsChargerHistorique() {
-            const container = document.getElementById('teams-historique-container');
-            container.innerHTML = '';
-            teamsIndicateurs.slice(0, 3).forEach(ind => {
-                if (ind.historique) ind.historique.forEach(h => {
-                    container.innerHTML += `<div class="historique-item p-2 mb-2 bg-light"><strong>${ind.nom}</strong> - ${h.periode}: ${h.valeur} (${h.commentaire})</div>`;
-                });
-            });
-        }
-
-        function teamsChargerResumeAxe() {
-            const container = document.getElementById('teams-axe-summary');
-            container.innerHTML = '';
-            const axes = {};
-            teamsIndicateurs.forEach(ind => {
-                if (!axes[ind.axe]) axes[ind.axe] = { verts:0, oranges:0, rouges:0, total:0 };
-                axes[ind.axe][ind.statut.toLowerCase()]++;
-                axes[ind.axe].total++;
-            });
-            Object.keys(axes).forEach(axe => {
-                container.innerHTML += `<div class="col-md-4 mb-2"><div class="p-2 border"><strong>${axe}</strong><br>V:${axes[axe].verts} O:${axes[axe].oranges} R:${axes[axe].rouges}</div></div>`;
-            });
-        }
-
-        function teamsChargerActionsRequises() {
-            const container = document.getElementById('teams-actions-requises');
-            container.innerHTML = '';
-            const actions = teamsIndicateurs.filter(i => i.statut === 'Rouge' || i.statut === 'Orange').slice(0, 3);
-            if (actions.length === 0) {
-                container.innerHTML = '<div class="alert alert-success">Aucune action urgente</div>';
+        function sauvegarderProbleme() {
+            const id = document.getElementById('probleme-id').value;
+            const direction = document.getElementById('probleme-direction').value;
+            const contrainte = document.getElementById('probleme-contrainte').value;
+            
+            if (!direction || !contrainte) {
+                alert('Veuillez remplir les champs obligatoires');
                 return;
             }
-            actions.forEach(ind => {
-                container.innerHTML += `<div class="alert alert-${ind.statut === 'Rouge' ? 'danger' : 'warning'} mb-2 py-2"><strong>${ind.nom}</strong><br><small>${ind.actions || 'Action à définir'}</small></div>`;
+            
+            const probleme = {
+                id: id ? parseInt(id) : nextId++,
+                direction: direction,
+                contrainte: contrainte,
+                solution: document.getElementById('probleme-solution').value,
+                echeance: document.getElementById('probleme-echeance').value,
+                responsable: document.getElementById('probleme-responsable').value,
+                incidence: document.getElementById('probleme-incidence').value,
+                montant: document.getElementById('probleme-montant').value,
+                statut: document.getElementById('probleme-statut').value
+            };
+            
+            if (id) {
+                const index = problemes.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) problemes[index] = probleme;
+                ajouterHistorique("Problem Solving", "Modification", `Problème "${contrainte.substring(0,30)}..." modifié`);
+            } else {
+                problemes.push(probleme);
+                ajouterHistorique("Problem Solving", "Ajout", `Nouveau problème "${contrainte.substring(0,30)}..." créé`);
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('modal-probleme')).hide();
+            chargerProblemes();
+        }
+
+        function supprimerProbleme(id) {
+            if (confirm('Supprimer ce problème ?')) {
+                const p = problemes.find(p => p.id === id);
+                problemes = problemes.filter(p => p.id !== id);
+                ajouterHistorique("Problem Solving", "Suppression", `Problème "${p?.contrainte.substring(0,30)}..." supprimé`);
+                chargerProblemes();
+            }
+        }
+
+        // ========== PROJETS - Version améliorée ==========
+        function chargerProjets() {
+            const container = document.getElementById('projets-container');
+            container.innerHTML = '';
+            
+            if (projets.length === 0) {
+                container.innerHTML = `
+                    <div class="project-empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <h5>Aucun projet</h5>
+                        <p class="text-muted">Cliquez sur "Nouveau projet" pour créer votre premier projet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            projets.forEach(projet => {
+                const card = document.createElement('div');
+                card.className = 'project-card-modern';
+                
+                // Calculer les initiales pour l'avatar
+                const getInitials = (nom, prenom) => {
+                    return (nom?.charAt(0) || '') + (prenom?.charAt(0) || '');
+                };
+                
+                card.innerHTML = `
+                    <div class="project-header">
+                        <div class="project-title">
+                            <i class="fas fa-project-diagram"></i>
+                            <span>${projet.titre}</span>
+                        </div>
+                        <div class="project-badges">
+                            <span class="project-badge">
+                                <i class="fas fa-building"></i> ${projet.direction}
+                            </span>
+                            <span class="project-badge">
+                                <i class="fas fa-tag"></i> ${projet.phase}
+                            </span>
+                        </div>
+                        <div class="project-actions">
+                            <button class="btn btn-light" onclick="editerProjet(${projet.id})" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-light" onclick="supprimerProjet(${projet.id})" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="project-content">
+                        <div class="project-info-grid">
+                            <div class="project-info-item">
+                                <div class="project-info-label">Zone</div>
+                                <div class="project-info-value">${projet.zone || 'Non spécifiée'}</div>
+                            </div>
+                            <div class="project-info-item">
+                                <div class="project-info-label">Durée</div>
+                                <div class="project-info-value">${projet.duree || 'Non spécifiée'}</div>
+                            </div>
+                            <div class="project-info-item">
+                                <div class="project-info-label">Maîtrise d'ouvrage</div>
+                                <div class="project-info-value">${projet.maitriseOuvrage || 'Non spécifiée'}</div>
+                            </div>
+                            <div class="project-info-item">
+                                <div class="project-info-label">Budget</div>
+                                <div class="project-info-value">${projet.budget || '0'} FCFA</div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-info-item" style="margin-bottom: 20px;">
+                            <div class="project-info-label">Objectif global</div>
+                            <div class="project-info-value">${projet.objectif || 'Non spécifié'}</div>
+                        </div>
+                        
+                        <div class="project-progress-container">
+                            <div class="project-progress-header">
+                                <span class="project-progress-label">Avancement global</span>
+                                <span class="project-progress-percent">${projet.avancement}%</span>
+                            </div>
+                            <div class="project-progress-bar">
+                                <div class="project-progress-fill" style="width: ${projet.avancement}%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-sections">
+                            <!-- Marchés -->
+                            <div class="project-section-card">
+                                <div class="project-section-header">
+                                    <i class="fas fa-file-contract"></i>
+                                    <span>Marchés (${projet.marches?.length || 0})</span>
+                                </div>
+                                <div class="project-section-body">
+                                    ${projet.marches?.length > 0 ? projet.marches.map(m => `
+                                        <div class="project-market-item">
+                                            <div class="project-market-title">${m.marche}</div>
+                                            <div class="project-market-details">
+                                                <span><i class="fas fa-user-tie"></i> ${m.titulaire}</span>
+                                                <span><i class="fas fa-coins"></i> ${m.montant}</span>
+                                                ${m.bailleur ? `<span><i class="fas fa-hand-holding-usd"></i> ${m.bailleur}</span>` : ''}
+                                            </div>
+                                        </div>
+                                    `).join('') : '<p class="text-muted text-center p-3">Aucun marché</p>'}
+                                </div>
+                            </div>
+                            
+                            <!-- Équipe -->
+                            <div class="project-section-card">
+                                <div class="project-section-header">
+                                    <i class="fas fa-users"></i>
+                                    <span>Équipe projet (${projet.equipe?.length || 0})</span>
+                                </div>
+                                <div class="project-section-body">
+                                    ${projet.equipe?.length > 0 ? projet.equipe.map(e => `
+                                        <div class="project-team-item">
+                                            <div class="project-team-avatar">
+                                                ${getInitials(e.nom, e.prenom)}
+                                            </div>
+                                            <div class="project-team-info">
+                                                <div class="project-team-name">${e.nom} ${e.prenom}</div>
+                                                <div class="project-team-role">${e.poste}</div>
+                                            </div>
+                                        </div>
+                                    `).join('') : '<p class="text-muted text-center p-3">Aucun membre</p>'}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        ${projet.description ? `
+                            <div class="mt-3 p-3 bg-light rounded">
+                                <small class="text-muted">Description</small>
+                                <p class="mb-0">${projet.description}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            document.getElementById('kpi-projets').textContent = projets.length;
+        }
+
+        let marcheCount = 0;
+        let equipeCount = 0;
+
+        function ajouterProjet() {
+            document.getElementById('form-projet').reset();
+            document.getElementById('projet-id').value = '';
+            document.getElementById('marches-container').innerHTML = '';
+            document.getElementById('equipe-container').innerHTML = '';
+            marcheCount = 0;
+            equipeCount = 0;
+            ajouterMarche();
+            ajouterMembre();
+            new bootstrap.Modal(document.getElementById('modal-projet')).show();
+        }
+
+        function editerProjet(id) {
+            const projet = projets.find(p => p.id === id);
+            if (!projet) return;
+            
+            document.getElementById('projet-id').value = projet.id;
+            document.getElementById('projet-titre').value = projet.titre;
+            document.getElementById('projet-direction').value = projet.direction;
+            document.getElementById('projet-phase').value = projet.phase;
+            document.getElementById('projet-duree').value = projet.duree;
+            document.getElementById('projet-zone').value = projet.zone;
+            document.getElementById('projet-description').value = projet.description || '';
+            document.getElementById('projet-objectif').value = projet.objectif || '';
+            document.getElementById('projet-mo').value = projet.maitriseOuvrage || '';
+            document.getElementById('projet-date-debut').value = projet.dateDebut || '';
+            document.getElementById('projet-date-fin').value = projet.dateFin || '';
+            document.getElementById('projet-budget').value = projet.budget || '';
+            document.getElementById('projet-avancement').value = projet.avancement || 0;
+            
+            document.getElementById('marches-container').innerHTML = '';
+            if (projet.marches && projet.marches.length > 0) {
+                projet.marches.forEach(m => {
+                    ajouterMarche(m);
+                });
+            } else {
+                ajouterMarche();
+            }
+            
+            document.getElementById('equipe-container').innerHTML = '';
+            if (projet.equipe && projet.equipe.length > 0) {
+                projet.equipe.forEach(e => {
+                    ajouterMembre(e);
+                });
+            } else {
+                ajouterMembre();
+            }
+            
+            new bootstrap.Modal(document.getElementById('modal-projet')).show();
+        }
+
+        function ajouterMarche(marche = null) {
+            const id = marcheCount++;
+            const container = document.getElementById('marches-container');
+            const div = document.createElement('div');
+            div.className = 'card mb-2 p-2';
+            div.id = `marche-${id}`;
+            div.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4"><input type="text" class="form-control form-control-sm" placeholder="Marché" id="marche-nom-${id}" value="${marche?.marche || ''}"></div>
+                    <div class="col-md-4"><input type="text" class="form-control form-control-sm" placeholder="Titulaire" id="marche-titulaire-${id}" value="${marche?.titulaire || ''}"></div>
+                    <div class="col-md-3"><input type="text" class="form-control form-control-sm" placeholder="Montant" id="marche-montant-${id}" value="${marche?.montant || ''}"></div>
+                    <div class="col-md-1"><button class="btn btn-sm btn-danger" onclick="supprimerMarche('${id}')"><i class="fas fa-times"></i></button></div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function supprimerMarche(id) {
+            document.getElementById(`marche-${id}`).remove();
+        }
+
+        function ajouterMembre(membre = null) {
+            const id = equipeCount++;
+            const container = document.getElementById('equipe-container');
+            const div = document.createElement('div');
+            div.className = 'card mb-2 p-2';
+            div.id = `membre-${id}`;
+            div.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4"><input type="text" class="form-control form-control-sm" placeholder="Poste" id="membre-poste-${id}" value="${membre?.poste || ''}"></div>
+                    <div class="col-md-3"><input type="text" class="form-control form-control-sm" placeholder="Nom" id="membre-nom-${id}" value="${membre?.nom || ''}"></div>
+                    <div class="col-md-3"><input type="text" class="form-control form-control-sm" placeholder="Prénom" id="membre-prenom-${id}" value="${membre?.prenom || ''}"></div>
+                    <div class="col-md-2"><button class="btn btn-sm btn-danger" onclick="supprimerMembre('${id}')"><i class="fas fa-times"></i></button></div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function supprimerMembre(id) {
+            document.getElementById(`membre-${id}`).remove();
+        }
+
+        function sauvegarderProjet() {
+            const id = document.getElementById('projet-id').value;
+            const titre = document.getElementById('projet-titre').value;
+            
+            if (!titre) {
+                alert('Le titre du projet est obligatoire');
+                return;
+            }
+            
+            // Récupérer les marchés
+            const marches = [];
+            for (let i = 0; i < marcheCount; i++) {
+                const elem = document.getElementById(`marche-${i}`);
+                if (elem) {
+                    const nom = document.getElementById(`marche-nom-${i}`)?.value;
+                    const titulaire = document.getElementById(`marche-titulaire-${i}`)?.value;
+                    const montant = document.getElementById(`marche-montant-${i}`)?.value;
+                    if (nom || titulaire || montant) {
+                        marches.push({
+                            id: i,
+                            marche: nom || '',
+                            titulaire: titulaire || '',
+                            montant: montant || ''
+                        });
+                    }
+                }
+            }
+            
+            // Récupérer l'équipe
+            const equipe = [];
+            for (let i = 0; i < equipeCount; i++) {
+                const elem = document.getElementById(`membre-${i}`);
+                if (elem) {
+                    const poste = document.getElementById(`membre-poste-${i}`)?.value;
+                    const nom = document.getElementById(`membre-nom-${i}`)?.value;
+                    const prenom = document.getElementById(`membre-prenom-${i}`)?.value;
+                    if (poste || nom) {
+                        equipe.push({
+                            id: i,
+                            poste: poste || '',
+                            nom: nom || '',
+                            prenom: prenom || ''
+                        });
+                    }
+                }
+            }
+            
+            const projet = {
+                id: id ? parseInt(id) : nextId++,
+                titre: titre,
+                direction: document.getElementById('projet-direction').value,
+                phase: document.getElementById('projet-phase').value,
+                duree: document.getElementById('projet-duree').value,
+                zone: document.getElementById('projet-zone').value,
+                description: document.getElementById('projet-description').value,
+                objectif: document.getElementById('projet-objectif').value,
+                maitriseOuvrage: document.getElementById('projet-mo').value,
+                dateDebut: document.getElementById('projet-date-debut').value,
+                dateFin: document.getElementById('projet-date-fin').value,
+                budget: document.getElementById('projet-budget').value,
+                avancement: parseInt(document.getElementById('projet-avancement').value) || 0,
+                marches: marches,
+                equipe: equipe
+            };
+            
+            if (id) {
+                const index = projets.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) projets[index] = projet;
+                ajouterHistorique("Projets", "Modification", `Projet "${titre}" modifié`);
+            } else {
+                projets.push(projet);
+                ajouterHistorique("Projets", "Ajout", `Nouveau projet "${titre}" créé`);
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('modal-projet')).hide();
+            chargerProjets();
+        }
+
+        function supprimerProjet(id) {
+            if (confirm('Supprimer ce projet ?')) {
+                const p = projets.find(p => p.id === id);
+                projets = projets.filter(p => p.id !== id);
+                ajouterHistorique("Projets", "Suppression", `Projet "${p?.titre}" supprimé`);
+                chargerProjets();
+            }
+        }
+
+        // ========== PTA ==========
+        function filtrerPTA() {
+            currentPTAFilter = document.getElementById('pta-direction-filter').value;
+            chargerPTA();
+        }
+
+        function chargerPTA() {
+            const tbody = document.getElementById('pta-body');
+            tbody.innerHTML = '';
+            
+            let filtres = activitesPTA;
+            if (currentPTAFilter !== 'Toutes') {
+                filtres = filtres.filter(a => a.direction === currentPTAFilter);
+            }
+            
+            filtres.forEach(a => {
+                let statutClass = a.statut === 'Réalisé' ? 'statut-realise' : 
+                                 a.statut === 'En cours' ? 'statut-encours' :
+                                 a.statut === 'Retard' ? 'statut-retard' : 'statut-nonlance';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="badge-direction">${a.direction}</span></td>
+                    <td>${a.ref}</td>
+                    <td>${a.activite}</td>
+                    <td>${a.livrable}</td>
+                    <td>${a.montant}</td>
+                    <td>${a.responsable}</td>
+                    <td>${a.debut}</td>
+                    <td>${a.fin}</td>
+                    <td>${a.avancement}%</td>
+                    <td><span class="${statutClass}">${a.statut}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editerActivitePTA(${a.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="supprimerActivitePTA(${a.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            document.getElementById('kpi-activites').textContent = activitesPTA.length;
+        }
+
+        function ajouterActivitePTA() {
+            document.getElementById('form-pta').reset();
+            document.getElementById('pta-id').value = '';
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('pta-debut').value = today;
+            new bootstrap.Modal(document.getElementById('modal-pta')).show();
+        }
+
+        function editerActivitePTA(id) {
+            const a = activitesPTA.find(a => a.id === id);
+            if (!a) return;
+            
+            document.getElementById('pta-id').value = a.id;
+            document.getElementById('pta-direction').value = a.direction;
+            document.getElementById('pta-ref').value = a.ref;
+            document.getElementById('pta-activite').value = a.activite;
+            document.getElementById('pta-livrable').value = a.livrable;
+            document.getElementById('pta-montant').value = a.montant;
+            document.getElementById('pta-responsable').value = a.responsable;
+            document.getElementById('pta-debut').value = a.debut;
+            document.getElementById('pta-fin').value = a.fin;
+            document.getElementById('pta-avancement').value = a.avancement;
+            document.getElementById('pta-statut').value = a.statut;
+            
+            new bootstrap.Modal(document.getElementById('modal-pta')).show();
+        }
+
+        function sauvegarderActivitePTA() {
+            const id = document.getElementById('pta-id').value;
+            const direction = document.getElementById('pta-direction').value;
+            const activite = document.getElementById('pta-activite').value;
+            
+            if (!direction || !activite) {
+                alert('Veuillez remplir les champs obligatoires');
+                return;
+            }
+            
+            const avancement = parseInt(document.getElementById('pta-avancement').value) || 0;
+            const dateDebut = document.getElementById('pta-debut').value;
+            const dateFin = document.getElementById('pta-fin').value;
+            
+            // Calcul automatique du statut si non spécifié
+            let statut = document.getElementById('pta-statut').value;
+            if (!statut) {
+                if (avancement >= 100) statut = 'Réalisé';
+                else if (avancement > 0) statut = 'En cours';
+                else statut = 'Non lancé';
+            }
+            
+            const activiteObj = {
+                id: id ? parseInt(id) : nextId++,
+                direction: direction,
+                ref: document.getElementById('pta-ref').value,
+                activite: activite,
+                livrable: document.getElementById('pta-livrable').value,
+                montant: document.getElementById('pta-montant').value || '-',
+                responsable: document.getElementById('pta-responsable').value,
+                debut: dateDebut,
+                fin: dateFin,
+                avancement: avancement,
+                statut: statut
+            };
+            
+            if (id) {
+                const index = activitesPTA.findIndex(a => a.id === parseInt(id));
+                if (index !== -1) activitesPTA[index] = activiteObj;
+                ajouterHistorique("PTA", "Modification", `Activité "${activite}" modifiée`);
+            } else {
+                activitesPTA.push(activiteObj);
+                ajouterHistorique("PTA", "Ajout", `Nouvelle activité "${activite}" créée`);
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('modal-pta')).hide();
+            chargerPTA();
+        }
+
+        function supprimerActivitePTA(id) {
+            if (confirm('Supprimer cette activité ?')) {
+                const a = activitesPTA.find(a => a.id === id);
+                activitesPTA = activitesPTA.filter(a => a.id !== id);
+                ajouterHistorique("PTA", "Suppression", `Activité "${a?.activite}" supprimée`);
+                chargerPTA();
+            }
+        }
+
+        // ========== POINTS FOCAUX ==========
+        function chargerPointsFocaux() {
+            const tbody = document.getElementById('points-body');
+            tbody.innerHTML = '';
+            
+            pointsFocaux.sort((a, b) => a.direction.localeCompare(b.direction));
+            
+            pointsFocaux.forEach((p, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><span class="badge-point">${p.direction}</span></td>
+                    <td><strong>${p.nom}</strong></td>
+                    <td>
+                        ${p.email ? `<i class="fas fa-envelope me-1"></i>${p.email}<br>` : ''}
+                        ${p.telephone ? `<i class="fas fa-phone me-1"></i>${p.telephone}` : ''}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editerPointFocal(${p.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="supprimerPointFocal(${p.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
             });
         }
 
-        // Changement direction
-        function teamsChangerDirection(nouvelle, directeur) {
-            teamsCurrentDirection = nouvelle;
-            document.getElementById('teams-current-direction').textContent = nouvelle;
-            document.getElementById('teams-direction-title').textContent = nouvelle;
-            document.getElementById('teams-directeur-nom').textContent = directeur;
-            
-            const missions = teamsMissionsParDirection[nouvelle] || teamsMissionsParDirection["Direction Générale"];
-            const list = document.getElementById('teams-missions-list');
-            list.innerHTML = '';
-            missions.forEach(m => list.innerHTML += `<li>${m}</li>`);
+        function ajouterPointFocal() {
+            document.getElementById('form-point').reset();
+            document.getElementById('point-id').value = '';
+            new bootstrap.Modal(document.getElementById('modal-point')).show();
         }
 
-        // Exports
-        function teamsExporterPDF() {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            doc.text('Tableau de Bord Stratégique - Microsoft Teams', 20, 20);
-            doc.text(`Direction: ${teamsCurrentDirection} - ${new Date().getFullYear()}`, 20, 30);
+        function editerPointFocal(id) {
+            const p = pointsFocaux.find(p => p.id === id);
+            if (!p) return;
             
-            const headers = [['Indicateur', 'Axe', 'Valeur', 'Cible', '%', 'Statut']];
-            const data = teamsIndicateurs.map(i => [
-                i.nom.substring(0, 30), i.axe, `${i.valeurActuelle}${i.unite}`, `${i.cible}${i.unite}`, 
-                i.pourcentageAtteinte.toFixed(1)+'%', i.statut
-            ]);
+            document.getElementById('point-id').value = p.id;
+            document.getElementById('point-direction').value = p.direction;
+            document.getElementById('point-nom').value = p.nom;
+            document.getElementById('point-email').value = p.email || '';
+            document.getElementById('point-telephone').value = p.telephone || '';
             
-            doc.autoTable({ head: headers, body: data, startY: 40 });
-            doc.save(`teams_${teamsCurrentDirection.replace(/\s/g,'_')}.pdf`);
+            new bootstrap.Modal(document.getElementById('modal-point')).show();
         }
 
-        function teamsExporterExcel() {
-            let csv = "Indicateur;Axe;Valeur;Cible;% Atteinte;Statut\n";
-            teamsIndicateurs.forEach(i => {
-                csv += `"${i.nom}";"${i.axe}";${i.valeurActuelle};${i.cible};${i.pourcentageAtteinte.toFixed(1)}%;"${i.statut}"\n`;
+        function sauvegarderPointFocal() {
+            const id = document.getElementById('point-id').value;
+            const direction = document.getElementById('point-direction').value;
+            const nom = document.getElementById('point-nom').value;
+            
+            if (!direction || !nom) {
+                alert('La direction et le nom sont obligatoires');
+                return;
+            }
+            
+            const point = {
+                id: id ? parseInt(id) : nextId++,
+                direction: direction,
+                nom: nom,
+                email: document.getElementById('point-email').value,
+                telephone: document.getElementById('point-telephone').value
+            };
+            
+            if (id) {
+                const index = pointsFocaux.findIndex(p => p.id === parseInt(id));
+                if (index !== -1) pointsFocaux[index] = point;
+                ajouterHistorique("Points Focaux", "Modification", `Point focal "${nom}" modifié`);
+            } else {
+                pointsFocaux.push(point);
+                ajouterHistorique("Points Focaux", "Ajout", `Nouveau point focal "${nom}" créé`);
+                chargerDirections(); // Recharger les directions si nouveau
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('modal-point')).hide();
+            chargerPointsFocaux();
+        }
+
+        function supprimerPointFocal(id) {
+            if (confirm('Supprimer ce point focal ?')) {
+                const p = pointsFocaux.find(p => p.id === id);
+                pointsFocaux = pointsFocaux.filter(p => p.id !== id);
+                ajouterHistorique("Points Focaux", "Suppression", `Point focal "${p?.nom}" supprimé`);
+                chargerPointsFocaux();
+            }
+        }
+
+        // ========== HISTORIQUE ==========
+        function ajouterHistorique(module, action, details) {
+            historique.unshift({
+                date: new Date().toLocaleString('fr-FR'),
+                module: module,
+                action: action,
+                details: details
             });
-            const blob = new Blob(["\ufeff"+csv], {type: 'text/csv'});
+            if (historique.length > 50) historique.pop();
+            chargerHistorique();
+        }
+
+        function chargerHistorique() {
+            const filtre = document.getElementById('historique-filtre')?.value || 'all';
+            const container = document.getElementById('historique-complet');
+            const sidebar = document.getElementById('historique-sidebar');
+            
+            let filtres = historique;
+            if (filtre !== 'all') {
+                filtres = filtres.filter(h => h.module.toLowerCase().includes(filtre.toLowerCase()));
+            }
+            
+            // Sidebar (5 derniers)
+            sidebar.innerHTML = '';
+            historique.slice(0, 5).forEach(h => {
+                const div = document.createElement('div');
+                div.className = 'historique-item small';
+                div.innerHTML = `
+                    <div><strong>${h.date}</strong></div>
+                    <div><span class="badge bg-primary">${h.module}</span> <span class="badge bg-secondary">${h.action}</span></div>
+                    <div>${h.details}</div>
+                `;
+                sidebar.appendChild(div);
+            });
+            
+            // Historique complet
+            container.innerHTML = '';
+            filtres.forEach(h => {
+                const div = document.createElement('div');
+                div.className = 'historique-item';
+                div.innerHTML = `
+                    <div class="d-flex justify-content-between">
+                        <strong>${h.date}</strong>
+                        <span><span class="badge bg-primary">${h.module}</span> <span class="badge bg-secondary">${h.action}</span></span>
+                    </div>
+                    <div class="mt-2">${h.details}</div>
+                `;
+                container.appendChild(div);
+            });
+            
+            if (filtres.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">Aucun historique</p>';
+            }
+        }
+
+        // ========== EXPORTS ==========
+        function exporterPDF() {
+            alert('Export PDF - Génération du rapport complet...');
+            // Simulation d'export PDF
+            ajouterHistorique("Export", "PDF", "Export PDF généré");
+        }
+
+        function exporterExcel() {
+            let csv = "Module;Direction;Axe;Objectif;Indicateur;Actions/Activités;Valeur;Cible;%Atteinte;Statut;Méthode de calcul\n";
+            indicateurs.forEach(i => csv += `Indicateur;${i.direction};${i.axe};${i.objectif};${i.nom};${i.actions};${i.valeur} ${i.unite};${i.cible} ${i.unite};${i.pourcentage}%;${i.statut};${i.methode}\n`);
+            
+            const blob = new Blob(["\ufeff" + csv], { type: 'text/csv' });
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
-            link.download = `teams_export.csv`;
+            link.download = `export_complet_${new Date().toISOString().slice(0,10)}.csv`;
             link.click();
+            ajouterHistorique("Export", "Excel", "Export Excel complet généré");
         }
 
-        function teamsPartagerLien() {
-            navigator.clipboard.writeText(window.location.href).then(() => alert('Lien copié !'));
+        function exporterCSV() {
+            exporterExcel(); // Même chose pour l'instant
         }
 
-        // Exposer globalement
-        window.teamsChangerOnglet = teamsChangerOnglet;
-        window.teamsChangerDirection = teamsChangerDirection;
-        window.teamsAjouterIndicateur = teamsAjouterIndicateur;
-        window.teamsEditerIndicateur = teamsEditerIndicateur;
-        window.teamsSupprimerIndicateur = teamsSupprimerIndicateur;
-        window.teamsVoirDetails = teamsVoirDetails;
-        window.teamsSauvegarderIndicateur = teamsSauvegarderIndicateur;
-        window.teamsFiltrerStatut = teamsFiltrerStatut;
-        window.teamsRechercher = teamsRechercher;
-        window.teamsExporterPDF = teamsExporterPDF;
-        window.teamsExporterExcel = teamsExporterExcel;
-        window.teamsPartagerLien = teamsPartagerLien;
+        function exporterModule(module) {
+            let csv = "";
+            switch(module) {
+                case 'indicateurs':
+                    csv = "Direction;Axe;Objectif;Indicateur;Actions/Activités;Valeur;Cible;Unité;%Atteinte;Statut;Méthode de calcul;Responsable;Périodicité;Source\n";
+                    indicateurs.forEach(i => csv += `${i.direction};${i.axe};${i.objectif};${i.nom};${i.actions};${i.valeur};${i.cible};${i.unite};${i.pourcentage}%;${i.statut};${i.methode};${i.responsable};${i.periodicite};${i.source}\n`);
+                    break;
+                case 'problemes':
+                    csv = "Direction;Contrainte;Solution;Échéance;Responsable;Incidence;Montant;Statut\n";
+                    problemes.forEach(p => csv += `${p.direction};${p.contrainte};${p.solution};${p.echeance};${p.responsable};${p.incidence};${p.montant};${p.statut}\n`);
+                    break;
+                case 'projets':
+                    csv = "Titre;Direction;Phase;Durée;Budget;Avancement\n";
+                    projets.forEach(p => csv += `${p.titre};${p.direction};${p.phase};${p.duree};${p.budget};${p.avancement}%\n`);
+                    break;
+                case 'pta':
+                    csv = "Direction;Réf.;Activité;Livrable;Budget;Responsable;Début;Fin;Avancement;Statut\n";
+                    activitesPTA.forEach(a => csv += `${a.direction};${a.ref};${a.activite};${a.livrable};${a.montant};${a.responsable};${a.debut};${a.fin};${a.avancement}%;${a.statut}\n`);
+                    break;
+                case 'points':
+                    csv = "Direction;Point Focal;Email;Téléphone\n";
+                    pointsFocaux.forEach(p => csv += `${p.direction};${p.nom};${p.email};${p.telephone}\n`);
+                    break;
+            }
+            
+            const blob = new Blob(["\ufeff" + csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${module}_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            ajouterHistorique("Export", module, `Export ${module} généré`);
+        }
+
+        function imprimer() {
+            window.print();
+        }
+
+        // Raccourcis clavier
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'n') { e.preventDefault(); ajouterIndicateur(); }
+            if (e.ctrlKey && e.key === 'p') { e.preventDefault(); ajouterProbleme(); }
+            if (e.ctrlKey && e.key === 'j') { e.preventDefault(); ajouterProjet(); }
+            if (e.ctrlKey && e.key === 'a') { e.preventDefault(); ajouterActivitePTA(); }
+            if (e.ctrlKey && e.key === 'e') { e.preventDefault(); exporterExcel(); }
+        });
+
+        // Exposer les fonctions globales
+        window.ajouterIndicateur = ajouterIndicateur;
+        window.editerIndicateur = editerIndicateur;
+        window.supprimerIndicateur = supprimerIndicateur;
+        window.sauvegarderIndicateur = sauvegarderIndicateur;
+        
+        window.ajouterProbleme = ajouterProbleme;
+        window.editerProbleme = editerProbleme;
+        window.supprimerProbleme = supprimerProbleme;
+        window.sauvegarderProbleme = sauvegarderProbleme;
+        
+        window.ajouterProjet = ajouterProjet;
+        window.editerProjet = editerProjet;
+        window.supprimerProjet = supprimerProjet;
+        window.sauvegarderProjet = sauvegarderProjet;
+        window.ajouterMarche = ajouterMarche;
+        window.supprimerMarche = supprimerMarche;
+        window.ajouterMembre = ajouterMembre;
+        window.supprimerMembre = supprimerMembre;
+        
+        window.filtrerPTA = filtrerPTA;
+        window.ajouterActivitePTA = ajouterActivitePTA;
+        window.editerActivitePTA = editerActivitePTA;
+        window.supprimerActivitePTA = supprimerActivitePTA;
+        window.sauvegarderActivitePTA = sauvegarderActivitePTA;
+        
+        window.ajouterPointFocal = ajouterPointFocal;
+        window.editerPointFocal = editerPointFocal;
+        window.supprimerPointFocal = supprimerPointFocal;
+        window.sauvegarderPointFocal = sauvegarderPointFocal;
+        
+        window.exporterPDF = exporterPDF;
+        window.exporterExcel = exporterExcel;
+        window.exporterCSV = exporterCSV;
+        window.exporterModule = exporterModule;
+        window.imprimer = imprimer;
+        
+        window.changerFiltreDirection = changerFiltreDirection;
     </script>
 </body>
 </html>
